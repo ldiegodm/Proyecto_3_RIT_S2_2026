@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_formulario.html" import formulario with context %}
+{% block titulo %}{{ form.q or form.filtros.obligatorios }} · PaleoBusca{% endblock %}
+{% block barra_centro %}{{ formulario(form, perfiles, dominios, opciones_por_pagina) }}{% endblock %}
+
+{% macro enlace_pagina(n) -%}
+  {{ url_for('busqueda.buscar', **dict(request.args.to_dict(), pagina=n, b=id_busqueda)) }}
+{%- endmacro %}
+
+{% block contenido %}
+<div class="resultados-columna">
+  <section class="resumen">
+    <p class="conteo">
+      {% if respuesta.total %}
+        <strong>{{ respuesta.total|miles }}</strong> resultado{{ 's' if respuesta.total != 1 }}
+        · mostrando {{ desde + 1 }}–{{ desde + resultados|length }}
+      {% else %}
+        Ningún resultado
+      {% endif %}
+      · {{ '%.0f'|format(respuesta.tiempo_ms) }} ms · índice {{ NOMBRES_PERFIL.get(respuesta.perfil, respuesta.perfil) }}
+    </p>
+    <p class="consulta-normalizada" title="Así queda la consulta después de normalizarla con el mismo perfil del índice. El número es la frecuencia de documento (df).">
+      <span class="rotulo">Consulta normalizada</span>
+      {% for termino, df in respuesta.terminos %}
+        <span class="termino {{ 'ausente' if not df }}">{{ termino }}<small>{{ df|miles if df else 'no está en el índice' }}</small></span>
+      {% else %}
+        <span class="vacio">(todas las palabras son vacías para este perfil)</span>
+      {% endfor %}
+    </p>
+  </section>
+
+  {% if not resultados %}
+    <section class="sin-resultados">
+      <h2>No encontramos páginas para esa búsqueda</h2>
+      <ul>
+        <li>La colección está en inglés: pruebe la consulta en inglés.</li>
+        <li>Revise los términos marcados como «no está en el índice».</li>
+        {% if form.filtros.activos() %}<li>Quite algunos filtros de la búsqueda avanzada.</li>{% endif %}
+      </ul>
+    </section>
+  {% endif %}
+
+  <ol class="resultados" start="{{ desde + 1 }}">
+  {% for r in resultados %}
+    <li class="resultado">
+      <div class="res-fuente">
+        <span class="res-host">{{ r.host or r.dominio }}</span>
+        <span class="res-url">{{ r.url }}</span>
+      </div>
+      <h2><a href="{{ url_for('busqueda.ir', id_doc=r.id_doc, b=id_busqueda, p=r.posicion) }}"
+             target="_blank" rel="noopener">{{ r.titulo }}</a></h2>
+      {% if r.fragmento %}<p class="fragmento">{{ r.fragmento }}</p>{% endif %}
+      <div class="res-meta">
+        <span class="posicion">#{{ r.posicion }}</span>
+        {% if r.tipo == 'noticia' %}<span class="etiqueta noticia">Noticia</span>{% endif %}
+        <span title="Similitud del coseno entre la consulta y el documento">coseno {{ '%.3f'|format(r.puntaje) }}</span>
+        <span>{{ r.palabras|miles }} palabras</span>
+        <span>descargada el {{ r.fecha }}</span>
+      </div>
+    </li>
+  {% endfor %}
+  </ol>
+
+  {% if total_paginas > 1 %}
+  <nav class="paginacion" aria-label="Páginas de resultados">
+    {% if pagina > 1 %}<a href="{{ enlace_pagina(pagina - 1) }}" rel="prev">‹ Anterior</a>{% endif %}
+    {% for n in range([1, pagina - 4]|max, [total_paginas, pagina + 4]|min + 1) %}
+      {% if n == pagina %}<span class="actual" aria-current="page">{{ n }}</span>
+      {% else %}<a href="{{ enlace_pagina(n) }}">{{ n }}</a>{% endif %}
+    {% endfor %}
+    {% if pagina < total_paginas %}<a href="{{ enlace_pagina(pagina + 1) }}" rel="next">Siguiente ›</a>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}

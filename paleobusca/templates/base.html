@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}PaleoBusca{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='amonite.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+  {% block cabeza %}{% endblock %}
+</head>
+<body class="{% block clase_body %}{% endblock %}">
+  <header class="barra">
+    <a class="logo" href="{{ url_for('busqueda.inicio') }}" aria-label="PaleoBusca, inicio">
+      {% include "_amonite.html" %}<span class="logo-texto"><span class="logo-paleo">Paleo</span><span class="logo-busca">Busca</span></span>
+    </a>
+    {% block barra_centro %}{% endblock %}
+    <nav class="menu">
+      {% for nombre, endpoint in MENU %}
+        <a href="{{ url_for(endpoint) }}" class="{{ 'activo' if request.endpoint and request.endpoint.split('.')[0] == endpoint.split('.')[0] }}">{{ nombre }}</a>
+      {% endfor %}
+    </nav>
+  </header>
+
+  <main>{% block contenido %}{% endblock %}</main>
+
+  <footer class="pie">
+    PaleoBusca · Recuperación de Información Textual · TEC, II semestre 2026 ·
+    {{ NUM_DOCUMENTOS|miles }} documentos sobre dinosaurios no avianos y paleontología
+  </footer>
+</body>
+</html>

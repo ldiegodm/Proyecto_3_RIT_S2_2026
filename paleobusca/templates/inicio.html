@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_formulario.html" import formulario with context %}
+{% block clase_body %}portada{% endblock %}
+{% block contenido %}
+<section class="heroe">
+  <div class="heroe-logo">{% include "_amonite.html" %}</div>
+  <h1><span class="logo-paleo">Paleo</span><span class="logo-busca">Busca</span></h1>
+  <p class="lema">Dinosaurios no avianos y paleontología, en {{ NUM_DOCUMENTOS|miles }} páginas de museos,
+    universidades, revistas científicas y medios.</p>
+  {{ formulario(form, perfiles, dominios, opciones_por_pagina, grande=True) }}
+  <p class="ejemplos">Pruebe:
+    {% for ejemplo in ["feathered dinosaurs", "Stegosaurus plates", "K-Pg extinction asteroid", "Spinosaurus swimming"] %}
+      <a href="{{ url_for('busqueda.buscar', q=ejemplo) }}">{{ ejemplo }}</a>{{ ' · ' if not loop.last }}
+    {% endfor %}
+  </p>
+</section>
+{% endblock %}

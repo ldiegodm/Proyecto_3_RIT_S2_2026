@@ -1,0 +1,50 @@
+{# Formulario de busqueda simple + avanzada. Se usa en la portada y en la pagina de resultados. #}
+{% macro formulario(form, perfiles, dominios, opciones_por_pagina, grande=False) %}
+{% set f = form.filtros %}
+<form class="busqueda {{ 'grande' if grande }}" action="{{ url_for('busqueda.buscar') }}" method="get" role="search">
+  <div class="caja">
+    <input type="search" name="q" value="{{ form.q }}" placeholder="Busque en inglés: feathered dinosaurs, Stegosaurus plates…"
+           aria-label="Consulta" {{ 'autofocus' if grande }}>
+    <button type="submit">Buscar</button>
+  </div>
+
+  <details class="avanzada" {{ 'open' if f.activos() or form.perfil != PERFIL_PREDETERMINADO }}>
+    <summary>Búsqueda avanzada</summary>
+    <div class="campos">
+      <label>Debe contener todas estas palabras
+        <input type="text" name="obligatorios" value="{{ f.obligatorios }}" placeholder="p. ej. jurassic">
+      </label>
+      <label>Sin ninguna de estas palabras
+        <input type="text" name="excluidos" value="{{ f.excluidos }}" placeholder="p. ej. movie park">
+      </label>
+      <label>Sitio
+        <select name="dominio">
+          <option value="">Todos los sitios</option>
+          {% for dominio, n in dominios %}
+            <option value="{{ dominio }}" {{ 'selected' if dominio == f.dominio }}>{{ dominio }} ({{ n|miles }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <fieldset class="segmentos">
+        <legend>Tipo de página</legend>
+        {% for valor, texto in [('', 'Todas'), ('estable', 'Estables'), ('noticia', 'Noticias')] %}
+          <label><input type="radio" name="tipo" value="{{ valor }}" {{ 'checked' if f.tipo == valor }}><span>{{ texto }}</span></label>
+        {% endfor %}
+      </fieldset>
+      <fieldset class="segmentos">
+        <legend>Índice (perfil de normalización)</legend>
+        {% for p in perfiles %}
+          <label><input type="radio" name="perfil" value="{{ p }}" {{ 'checked' if form.perfil == p }}><span>{{ NOMBRES_PERFIL.get(p, p) }}</span></label>
+        {% endfor %}
+      </fieldset>
+      <label>Resultados por página
+        <select name="n">
+          {% for n in opciones_por_pagina %}
+            <option value="{{ n }}" {{ 'selected' if n == form.por_pagina }}>{{ n }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+  </details>
+</form>
+{% endmacro %}
