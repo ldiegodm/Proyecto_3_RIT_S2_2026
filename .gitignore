@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Datos de la coleccion e indices del proyecto 2 (pesan; van en el tar.gz, no en git).
+# En la maquina de desarrollo son enlaces (junction) a las carpetas del proyecto 2.
+datos
+indices
+
+# Base de datos de la aplicacion (juicios, busquedas y clics). Se exporta a CSV para el documento.
+instancia/
+
+# Configuracion local de Claude Code
+.claude/

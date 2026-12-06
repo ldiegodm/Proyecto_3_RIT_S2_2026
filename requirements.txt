@@ -1,0 +1,3 @@
+flask>=3.1
+# Version fijada: debe coincidir con el Snowball con que se construyeron los indices del proyecto 2
+snowballstemmer==2.2.0
