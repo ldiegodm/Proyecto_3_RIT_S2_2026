@@ -23,7 +23,14 @@ Curso Recuperación de Información Textual, TEC, II semestre 2026. Equipo: Luis
   reemplaza la consulta. Corrigió bien 23 de 25 errores de prueba, sin falsas alarmas en las 12
   consultas de evaluación.
 - **Registro de uso**: cada búsqueda y cada clic quedan en `instancia/paleobusca.db`.
-- Evaluación y métricas: en desarrollo, según el [contrato](CONTRATO.md).
+- **Modo de evaluación** (`/evaluar`), separado de la búsqueda: la persona escribe su nombre, elige una
+  consulta de prueba y marca cada resultado como relevante o no según la necesidad de información.
+  Se juzgan juntos los primeros 10 de P1, P2 y P3 (*pooling*), mezclados y sin puntaje ni perfil.
+  Los juicios quedan en `instancia/paleobusca.db` con evaluador y fecha.
+- **Métricas** (`/metricas`): P@10, MAP, nDCG@10, MRR, recall relativo y R-precisión por consulta y
+  por perfil, con gráficos (Chart.js), prueba de significancia entre perfiles, acuerdo entre
+  evaluadores (kappa de Cohen) y exportación a CSV. Detalle y justificación en
+  [docs/seccion_evaluacion_metricas.md](docs/seccion_evaluacion_metricas.md).
 
 ## Cómo ejecutarla
 
@@ -33,6 +40,15 @@ Requisitos: Python 3.11 o superior.
 pip install -r requirements.txt
 python -m paleobusca            # http://127.0.0.1:5000
 python -m paleobusca --depurar  # recarga las plantillas al editarlas
+```
+
+Evaluación y métricas:
+
+```
+# consultas_prueba.csv (UTF-8, columnas texto,necesidad): consultas de prueba; si no existe, se usa
+# consultas_prueba.ejemplo.csv. Opciones en la sección [evaluacion] de paleobusca.conf.
+python herramientas/exportar_informe.py     # -> exportes/*.csv y exportes/informe.md para el documento
+pip install pytest && python -m pytest -q   # pruebas de las métricas y del modo de evaluación
 ```
 
 La aplicación necesita dos carpetas que no van en git porque pesan cientos de MB. Las rutas se
@@ -57,9 +73,18 @@ paleobusca/            aplicación Flask
   buscador.py          normaliza la consulta, rankea por coseno y aplica la búsqueda avanzada
   fragmentos.py        fragmento dinámico con los términos resaltados
   coleccion.py         lectura de arana.db (solo lectura) y de los .txt
-  bd.py, esquema.sql   base propia: consultas, juicios, búsquedas y clics
+  bd.py, esquema.sql   base propia: consultas, juicios, resultados, búsquedas y clics
   rutas_busqueda.py    interfaz de búsqueda y resultados
-  templates/, static/  plantillas HTML y estilos
+  rutas_evaluacion.py  modo de evaluación (/evaluar)
+  evaluacion.py        consultas de prueba, ranking guardado y juicios
+  rutas_metricas.py    página de métricas (/metricas) y exportación a CSV
+  metricas.py          P@k, AP, nDCG, RR, recall relativo, kappa de Cohen, prueba de aleatorización
+  calculo.py           de los juicios a las métricas por consulta y por perfil
+  exportar.py          CSV e informe en Markdown
+  templates/, static/  plantillas HTML, estilos y Chart.js
+herramientas/          exportar_informe.py: juicios y métricas para el documento
+tests/                 pruebas (pytest)
+docs/                  sección del documento sobre evaluación y métricas
 paleonorm/             normalizador del Proyecto 2, copiado tal cual
 indice/                lector del índice .idx del Proyecto 2 (leer.py y formato.py), copiado tal cual
 normalizacion/         perfiles (.conf) y recursos (stopwords, tesauro, lemas) de paleonorm

@@ -31,13 +31,30 @@ Convenciones:
 |---|---|---|
 | `id_consulta` | INTEGER | Referencia a `consultas.id` |
 | `id_doc` | INTEGER | `id` en `arana.db` |
-| `posicion` | INTEGER | Lugar en que la persona vio el resultado (1, 2, …) |
+| `posicion` | INTEGER | Lugar del documento en el ranking del perfil de esa consulta (1, 2, …) |
 | `relevante` | INTEGER | 1 si es relevante y 0 si no lo es |
 | `evaluador` | TEXT | Nombre o alias de la persona |
 | `fecha` | TEXT | Cuándo se juzgó |
 
 La llave primaria es `(id_consulta, id_doc, evaluador)`. Si una persona cambia de opinión, se
-reemplaza su juicio con `INSERT OR REPLACE` y no se duplica.
+reemplaza su juicio (`INSERT ... ON CONFLICT DO UPDATE`) y no se duplica.
+
+Hay una fila de `consultas` por texto y perfil. El modo de evaluación juzga los tres perfiles juntos
+(*pooling*): muestra mezclados los primeros k de cada uno, en orden aleatorio, y escribe cada juicio
+en cada consulta (perfil) cuyo ranking guardado contiene el documento, con la posición que tuvo ahí.
+Por eso `posicion` es el lugar en el ranking del perfil, no el lugar en la página de juicios.
+
+### `resultados`: ranking guardado (propia de la evaluación)
+
+| Columna | Tipo | Significado |
+|---|---|---|
+| `id_consulta`, `posicion` | INTEGER | Llave primaria: consulta y lugar en su ranking (1, 2, …) |
+| `id_doc`, `puntaje` | INTEGER, REAL | Documento y su coseno |
+| `titulo`, `url`, `dominio`, `fragmento` | TEXT | Lo que se mostró para juzgar (solo en las primeras k) |
+
+Se llena cuando se crea una consulta de prueba, hasta `profundidad` posiciones (`[evaluacion]` en
+`paleobusca.conf`). Así todos los evaluadores juzgan la misma lista aunque cambie el índice o el
+tesauro, y las métricas saben qué documentos salieron aunque nadie los haya juzgado.
 
 ### `busquedas` y `clics`: registro de uso
 
