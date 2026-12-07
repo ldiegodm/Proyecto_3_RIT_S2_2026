@@ -94,6 +94,7 @@ def buscar():
         total_paginas=total_paginas,
         desde=desde,
         peso_expansion=buscador.conf.peso_expansion,
+        sugerencia=buscador.sugerencia(form["q"]),
         **_contexto_formulario(form),
     )
 

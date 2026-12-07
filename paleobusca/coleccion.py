@@ -5,9 +5,15 @@ los 55 911 documentos, unos pocos MB). El titulo, la URL original y el texto se 
 resultados que se muestran.
 """
 
+import re
 import sqlite3
 from collections import Counter
 from pathlib import Path
+
+# Paginas de Wikipedia que no son articulos: listas de categorias y discusiones entre editores.
+# Tienen muchos terminos del tema (son listas de nombres), pero no responden la necesidad.
+RE_NO_ARTICULO = re.compile(r"wikipedia\.org/wiki/(Category|Talk|Wikipedia|Portal|Template|User|Help|File|Draft)"
+                            r"(_talk)?:", re.IGNORECASE)
 
 COLUMNAS = ("id", "url_original", "titulo", "dominio", "host", "tipo_pagina",
             "fecha_descarga", "num_palabras", "ruta_archivo_txt")
@@ -18,9 +24,10 @@ class Coleccion:
         self.ruta_bd = Path(ruta_bd)
         self.carpeta = self.ruta_bd.parent
         with self._conectar() as con:
-            filas = con.execute("SELECT id, dominio, tipo_pagina FROM documentos "
+            filas = con.execute("SELECT id, dominio, tipo_pagina, url_original FROM documentos "
                                 "WHERE ruta_archivo_txt IS NOT NULL").fetchall()
-        self.filtros = {id_doc: (dominio, tipo) for id_doc, dominio, tipo in filas}
+        self.filtros = {id_doc: (dominio, tipo) for id_doc, dominio, tipo, _ in filas}
+        self.no_articulos = {id_doc for id_doc, _, _, url in filas if url and RE_NO_ARTICULO.search(url)}
         self.dominios = Counter(dominio for dominio, _ in self.filtros.values())
         self.tipos = Counter(tipo for _, tipo in self.filtros.values())
 

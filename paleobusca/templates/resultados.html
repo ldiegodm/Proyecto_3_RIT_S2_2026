@@ -10,6 +10,16 @@
 {% block contenido %}
 <div class="resultados-columna">
   <section class="resumen">
+    {% if sugerencia %}
+    <p class="sugerencia">¿Quisiste decir:
+      <a href="{{ url_for('busqueda.buscar', **dict(request.args.to_dict(), q=sugerencia[0], pagina=1, b=None)) }}">
+        {%- for palabra in sugerencia[0].split() -%}
+          {%- if palabra.lower() in sugerencia[1]|map('last')|list %}<strong>{{ palabra }}</strong>{% else %}{{ palabra }}{% endif %}
+          {%- if not loop.last %} {% endif -%}
+        {%- endfor -%}
+      </a>?
+    </p>
+    {% endif %}
     <p class="conteo">
       {% if respuesta.total %}
         <strong>{{ respuesta.total|miles }}</strong> resultado{{ 's' if respuesta.total != 1 }}

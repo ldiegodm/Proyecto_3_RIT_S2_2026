@@ -123,6 +123,9 @@ a:hover { color: var(--acento-oscuro); }
 .termino.ausente small { text-decoration: none; display: inline-block; }
 .vacio { color: var(--tinta-tenue); }
 .expansion { margin-top: 8px; }
+.sugerencia { margin: 0 0 10px; font-size: 16px; }
+.sugerencia a { font-style: italic; }
+.sugerencia strong { font-weight: 700; }
 .termino.agregado { border-style: dashed; border-color: var(--musgo); color: var(--musgo); }
 .alternar-expansion { margin-left: 6px; font-size: 12px; }
 

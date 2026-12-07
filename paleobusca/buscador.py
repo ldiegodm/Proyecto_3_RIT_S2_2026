@@ -6,6 +6,9 @@ Flujo de una consulta (modelo vectorial, Manning, Raghavan y Schutze 2008, cap. 
   3. Rankear por coseno (pesos tf = 1 + log2 f, idf = log2 N/df, normas guardadas en el indice).
   4. Aplicar la busqueda avanzada: terminos obligatorios y excluidos (operaciones de conjuntos sobre
      las listas de postings, Manning cap. 1) y filtros por dominio y tipo de pagina.
+  5. Bajar las paginas de Wikipedia que no son articulos (Category:, Category talk:...): su coseno
+     se multiplica por factor_no_articulos, como un "prior" de calidad del documento independiente
+     de la consulta (Manning, sec. 7.1.4).
 
 Esta es la API que usan tanto la busqueda simple como el modo de evaluacion (ver CONTRATO.md).
 """
@@ -24,6 +27,7 @@ from paleonorm import Normalizador
 from .coleccion import Coleccion
 from .expansion import Expansor
 from .fragmentos import Resaltador, fragmento
+from .ortografia import Corrector
 
 FRACCION_MAXIMA_DF = 0.25     # ver buscar(): limite de df para un termino agregado por la expansion
 RE_ETIQUETA = re.compile(r"<[^>]{1,40}>")
@@ -134,6 +138,10 @@ class Buscador:
             self.normalizadores[perfil] = norm
             self.resaltadores[perfil] = Resaltador(norm)
             self.expansores[perfil] = Expansor(conf.archivos_expansion, norm)
+        # "¿Quisiste decir...?": diccionario con las palabras completas del indice P1 (unos 2 s al arrancar)
+        p = conf.perfil_diccionario
+        self.corrector = (Corrector(self.indices[p], self.normalizadores[p], conf.df_minimo_diccionario)
+                          if p in self.indices else None)
 
     def cerrar(self):
         for ix in self.indices.values():
@@ -185,6 +193,8 @@ class Buscador:
 
         documentos = ix.documentos()
         meta = self.coleccion.filtros
+        no_articulos = self.coleccion.no_articulos
+        factor = self.conf.factor_no_articulos
         salida = []
         for puntaje, d in ranking:
             if permitidos is not None and d not in permitidos:
@@ -197,12 +207,19 @@ class Buscador:
                 continue
             if filtros.tipo and tipo != filtros.tipo:
                 continue
+            if id_doc in no_articulos:
+                puntaje *= factor
             salida.append((id_doc, puntaje))
+        salida.sort(key=lambda par: par[1], reverse=True)   # estable: los empates conservan su orden
         tiempo_ms = (time.perf_counter() - t0) * 1000
 
         con_df = [(t, self.df(ix, t)) for t in dict.fromkeys(consulta)]
         return Respuesta(texto, perfil, filtros, con_df, salida, tiempo_ms,
                          expandida=expandir, expansion=expansion)
+
+    def sugerencia(self, texto):
+        """(consulta_corregida, [(palabra, correccion)]) o None. Ver ortografia.py."""
+        return self.corrector.sugerir(texto) if self.corrector and texto else None
 
     # ------------------------------------------------------------------ presentacion
     def resultados(self, respuesta, desde=0, cuantos=10, con_fragmento=True):

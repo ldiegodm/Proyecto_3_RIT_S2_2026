@@ -21,6 +21,9 @@ class Configuracion:
     ancho_fragmento: int
     archivos_expansion: list
     peso_expansion: float
+    factor_no_articulos: float
+    perfil_diccionario: str
+    df_minimo_diccionario: int
 
     def ruta_indice(self, perfil):
         return self.carpeta_indices / f"{perfil}_{self.codificacion}.idx"
@@ -56,4 +59,7 @@ class Configuracion:
             archivos_expansion=[(base / x.strip()).resolve()
                                 for x in cp.get("expansion", "archivos").split(",") if x.strip()],
             peso_expansion=cp.getfloat("expansion", "peso"),
+            factor_no_articulos=cp.getfloat("aplicacion", "factor_no_articulos"),
+            perfil_diccionario=cp.get("correccion", "perfil_diccionario").strip(),
+            df_minimo_diccionario=cp.getint("correccion", "df_minimo"),
         )

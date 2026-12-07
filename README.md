@@ -18,6 +18,10 @@ Curso Recuperación de Información Textual, TEC, II semestre 2026. Equipo: Luis
 - **Expansión de la consulta** (desarrollo adicional): agrega variantes y sinónimos del tesauro
   (`palaeontology` → `paleontology`, `duck-billed dinosaur` → `hadrosaur`) con peso 0,5. La línea
   «También buscamos» los muestra, y un enlace permite repetir la búsqueda sin ellos.
+- **«¿Quisiste decir…?»** (desarrollo adicional): corrige errores de tipeo palabra por palabra
+  (`velociraptr` → `velociraptor`) con el vocabulario de P1 como diccionario. Es una sugerencia, no
+  reemplaza la consulta. Corrigió bien 23 de 25 errores de prueba, sin falsas alarmas en las 12
+  consultas de evaluación.
 - **Registro de uso**: cada búsqueda y cada clic quedan en `instancia/paleobusca.db`.
 - Evaluación y métricas: en desarrollo, según el [contrato](CONTRATO.md).
 
@@ -79,12 +83,18 @@ copiaron el lector del índice y el normalizador, sin cambios, desde el commit `
 | Resaltado normalizando cada palabra con el perfil | Resalta también las formas flexionadas: con P2, `lived` coincide con `live` | Manning et al. (2008), §2.2.4 |
 | Expansión de la consulta con un tesauro manual: `tesauro.txt` del Proyecto 2 (variante → forma canónica, en un solo sentido) y `expansion.txt` (20 grupos de sinónimos del dominio, cada uno con una página de la colección como fuente) | Sube la exhaustividad sin reindexar. En P2 la consulta `palaeontology` no encuentra las páginas que dicen `paleontology` | Manning et al. (2008), §9.2.2 |
 | Términos agregados con peso 0,5 y solo si están en menos de la cuarta parte de la colección | Los términos de la persona deben pesar más. Un término muy común (idf < 2, como `fossil`) solo infla el total. Medido: agregar `dino` a toda consulta con «dinosaur» cambiaba 9 de los 10 primeros resultados | Manning et al. (2008), §6.2.1 y §9.2.2 |
+| «¿Quisiste decir…?» con el vocabulario de P1 (palabras alfabéticas con df ≥ 3, 226 507) como diccionario, aunque se busque en P2 | P1 no recorta raíces, así que la sugerencia es una palabra real. Con df ≥ 3 quedan fuera los errores de la propia colección (`velociraptr` está en 1 página) | Manning et al. (2008), §3.3.2 |
+| Candidatos por bigramas con Jaccard ≥ 0,3; distancia de edición ≤ 1 (palabras de hasta 4 letras) o ≤ 2; gana la menor distancia y luego el mayor df | Filtrar con bigramas evita calcular la distancia contra 226 000 palabras (unos 26 ms por palabra). Se usa la distancia de Damerau, que cuenta como un solo error el intercambio de letras vecinas (`dinosuar`) | Manning et al. (2008), §3.3.3–3.3.4; Damerau (1964) |
+| Solo se corrige una palabra con df < 50, y solo si el candidato es al menos 10 veces más común | Una palabra frecuente es una palabra de verdad (`mosasaur` no se toca) | Manning et al. (2008), §3.3.3 |
+| Las páginas de Wikipedia que no son artículos (`Category:`, `Category talk:`, `Wikipedia talk:`…; 2 288 en la colección) rankean con su coseno × 0,5 | Son listas de nombres con muchos términos del tema, pero no responden la necesidad. Medido en 16 consultas de prueba: había 19 en los 10 primeros (2 en el primer lugar); con × 0,5, ninguna. Siguen apareciendo más abajo | Manning et al. (2008), §7.1.4 (puntaje de calidad estático) |
 | Registrar búsquedas y clics | Datos para las estadísticas de uso del documento | Joachims (2002) |
 
 ## Referencias
 
 - Manning, C. D., Raghavan, P. y Schütze, H. (2008). *Introduction to Information Retrieval*.
   Cambridge University Press. https://nlp.stanford.edu/IR-book/
+- Damerau, F. J. (1964). A technique for computer detection and correction of spelling errors.
+  *Communications of the ACM*, 7(3), 171–176. https://doi.org/10.1145/363958.363994
 - Joachims, T. (2002). Optimizing search engines using clickthrough data. *Proceedings of KDD '02*,
   133–142. https://doi.org/10.1145/775047.775067
 - Documentación de Flask 3.1: https://flask.palletsprojects.com/en/stable/
