@@ -45,6 +45,8 @@ def _formulario():
         "filtros": filtros,
         "por_pagina": por_pagina,
         "pagina": _entero("pagina", 1),
+        # expandir=0 en la URL desactiva la expansion con el tesauro (para comparar con y sin)
+        "expandir": a.get("expandir", "1") != "0",
     }
 
 
@@ -69,7 +71,7 @@ def buscar():
     if not form["q"] and not form["filtros"].obligatorios:
         return redirect("/")
     buscador = _buscador()
-    respuesta = buscador.buscar(form["q"], form["perfil"], form["filtros"])
+    respuesta = buscador.buscar(form["q"], form["perfil"], form["filtros"], form["expandir"])
 
     # Se registra solo la primera pagina, para no contar dos veces la misma busqueda.
     # Las paginas siguientes heredan el id por la URL (parametro b), y los clics lo usan.
@@ -91,6 +93,7 @@ def buscar():
         pagina=pagina,
         total_paginas=total_paginas,
         desde=desde,
+        peso_expansion=buscador.conf.peso_expansion,
         **_contexto_formulario(form),
     )
 

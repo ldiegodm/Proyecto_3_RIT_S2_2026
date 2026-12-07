@@ -1,0 +1,89 @@
+# Sinonimos del dominio para la EXPANSION DE LA CONSULTA (desarrollo adicional A de PaleoBusca).
+# A diferencia de tesauro.txt, este archivo no se usa al indexar: solo al buscar.
+#
+# Formato: una linea por grupo de expresiones equivalentes, separadas por comas.
+# Si la consulta contiene una expresion del grupo (sus terminos normalizados, seguidos), se le
+# agregan los terminos de las demas expresiones con un peso menor (ver paleobusca/expansion.py).
+#
+# Cada grupo tiene como fuente una pagina de la propia coleccion que usa las dos formas como
+# equivalentes; la cita va entre comillas, tal como aparece en el texto.
+
+# NHM, What is the biggest dinosaur: "Hadrosaurs are also known as duck-billed dinosaurs"
+# https://www.nhm.ac.uk/discover/what-is-the-biggest-dinosaur.html
+hadrosaur, duck-billed dinosaur, duck-billed, duckbill
+
+# NHM, Microraptor: "Pterosaurs - sometimes informally called 'pterodactyls'"
+# https://www.nhm.ac.uk/discover/dino-directory/microraptor.html
+pterosaur, pterodactyl
+
+# UCMP Berkeley, Great Basin photo essay: "ichnofossils, also known as trace fossils"
+# https://ucmp.berkeley.edu/2023/08/a-photo-essay-great-basin-a-time-in-the-ordivician-and-cambrian/
+ichnofossil, trace fossil
+
+# Wikipedia, Mammut americanum: "coprolites (or fossil dung"
+# https://en.wikipedia.org/wiki/Mammut_americanum
+coprolite, fossil dung
+
+# NHM, nueva especie de Corea del Sur (2026): "gastroliths, or stomach stones"
+# https://www.nhm.ac.uk/discover/news/2026/march/new-species-of-south-korea-dinosaur-named-after-famous-south-korean-cartoon.html
+gastrolith, stomach stone
+
+# Berkeley, Deccan Traps project: "Cretaceous-Paleogene (K-Pg"
+# https://deccan.berkeley.edu/
+cretaceous-paleogene, k-pg, cretaceous-tertiary
+
+# NHM, Velociraptor facts: "raptor and its dromaeosaur..."
+# https://www.nhm.ac.uk/discover/velociraptor-facts.html
+dromaeosaur, raptor
+
+# NHM, Gigantoraptor: "sauropod - a long-necked dinosaur"
+# https://www.nhm.ac.uk/discover/dino-directory/gigantoraptor.html
+sauropod, long-necked dinosaur
+
+# NHM, huellas y manadas mixtas (2025): "ceratopsians, the group of horned dinosaurs"
+# https://www.nhm.ac.uk/discover/news/2025/july/dinosaur-footprints-are-first-evidence-of-mixed-species-herding.html
+ceratopsian, horned dinosaur
+
+# NHM, Dinosaur auctions: "armoured dinosaur Spicomellus afer rewrites ankylosaur..."
+# https://www.nhm.ac.uk/discover/dinosaur-auctions-is-it-right-to-have-fossils-for-sale.html
+ankylosaur, armoured dinosaur, armored dinosaur
+
+# NHM, Paul Barrett (publicaciones): "The Plated Dinosaur Stegosaurus..."
+# https://www.nhm.ac.uk/our-science/people/paul-barrett.html
+stegosaur, plated dinosaur
+
+# NHM, Fossils: "dome-headed dinosaur species is the most complete pachycephalosaur"
+# https://www.nhm.ac.uk/discover/fossils.html
+pachycephalosaur, dome-headed dinosaur
+
+# Wikipedia, Gallimimus: 'ornithomimid ("ostrich dinosaur")'
+# https://en.wikipedia.org/wiki/Gallimimus
+ornithomimid, ostrich dinosaur
+
+# NHM, Juravenator: "theropod (small meat-eating dinosaur)"
+# https://www.nhm.ac.uk/discover/dino-directory/juravenator.html
+theropod, meat-eating dinosaur
+
+# Simple English Wikipedia, Radiometric dating: "Radiometric dating (often called radioactive dating"
+# https://simple.wikipedia.org/wiki/Radiometric_dating
+radiometric dating, radioactive dating
+
+# NHM, Mary Anning: "Ichthyosaurus, or 'fish lizard'"
+# https://www.nhm.ac.uk/discover/mary-anning-unsung-hero.html
+ichthyosaur, fish lizard
+
+# Simple English Wikipedia, Dinosaur: "herbivores (plant-eaters)"
+# https://simple.wikipedia.org/wiki/Dinosaur
+herbivore, plant-eater
+
+# NHM, diente de un depredador de 55 millones de anos (2024): "meat-eater ... modern carnivores"
+# https://www.nhm.ac.uk/discover/news/2024/july/rare-tooth-55-million-year-old-predator-uncovered-seven-year-old-boy.html
+carnivore, meat-eater
+
+# NHM, Adventures with Dippy (Cardiff): "Tyrannosaurus rex (T. rex)"
+# https://www.nhm.ac.uk/content/dam/nhm-www/take-part/dippy-on-tour/resources/adventures-with-dippy-cardiff-episode.pdf
+tyrannosaurus rex, t. rex, t-rex
+
+# NHM, Dinosaurs and birds learning resources: "dinosaur footprints ... dinosaur tracks"
+# https://www.nhm.ac.uk/content/dam/nhm-www/take-part/dippy-on-tour/resources/dinosaurs-and-birds-learning-resources-set.pdf
+dinosaur footprint, dinosaur track, dinosaur trackway

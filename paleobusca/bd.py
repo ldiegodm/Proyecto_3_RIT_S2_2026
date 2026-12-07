@@ -43,7 +43,7 @@ def registrar_busqueda(respuesta, modo="busqueda"):
     cur = bd.execute(
         "INSERT INTO busquedas (texto, terminos, perfil, filtros, num_resultados, tiempo_ms, modo, fecha)"
         " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        (respuesta.texto, respuesta.terminos_texto, respuesta.perfil, respuesta.filtros.como_json(),
+        (respuesta.texto, respuesta.terminos_texto, respuesta.perfil, respuesta.filtros_json(),
          respuesta.total, round(respuesta.tiempo_ms, 2), modo, ahora()))
     bd.commit()
     return cur.lastrowid

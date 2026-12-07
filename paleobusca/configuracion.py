@@ -19,6 +19,8 @@ class Configuracion:
     base_aplicacion: Path
     resultados_por_pagina: int
     ancho_fragmento: int
+    archivos_expansion: list
+    peso_expansion: float
 
     def ruta_indice(self, perfil):
         return self.carpeta_indices / f"{perfil}_{self.codificacion}.idx"
@@ -51,4 +53,7 @@ class Configuracion:
             base_aplicacion=r("aplicacion", "base_datos"),
             resultados_por_pagina=cp.getint("aplicacion", "resultados_por_pagina"),
             ancho_fragmento=cp.getint("aplicacion", "ancho_fragmento"),
+            archivos_expansion=[(base / x.strip()).resolve()
+                                for x in cp.get("expansion", "archivos").split(",") if x.strip()],
+            peso_expansion=cp.getfloat("expansion", "peso"),
         )

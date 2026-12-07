@@ -46,7 +46,7 @@ Los llena la búsqueda y sirven para la sección "Estadísticas de uso" del docu
 | `busquedas` | Significado |
 |---|---|
 | `texto`, `terminos` | Consulta tal como se escribió y ya normalizada |
-| `perfil`, `filtros` | Índice usado y filtros de la búsqueda avanzada (JSON) |
+| `perfil`, `filtros` | Índice usado y filtros de la búsqueda avanzada (JSON). Si la consulta se expandió con el tesauro, el JSON trae `"expansion": [términos agregados]`; si se desactivó, `"sin_expansion": true` |
 | `num_resultados`, `tiempo_ms` | Total de documentos que cumplieron y tiempo de la consulta |
 | `modo` | `busqueda` o `evaluacion`: el modo de evaluación debe registrar sus búsquedas con `modo="evaluacion"` |
 
@@ -69,6 +69,7 @@ respuesta = buscador.buscar("feathered dinosaurs", perfil="p2_stemming", filtros
 respuesta.ranking        # [(id_doc, puntaje)] completo, de mayor a menor
 respuesta.terminos       # [(termino, df)] de la consulta normalizada
 respuesta.tiempo_ms
+respuesta.expansion      # [(termino, df, expresion)] agregados por el tesauro (expandir=False los quita)
 
 # Los primeros 10, con título, URL original y fragmento resaltado, listos para la plantilla:
 resultados = buscador.resultados(respuesta, desde=0, cuantos=10)

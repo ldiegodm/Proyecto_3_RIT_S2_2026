@@ -27,6 +27,21 @@
         <span class="vacio">(todas las palabras son vacías para este perfil)</span>
       {% endfor %}
     </p>
+    {% if respuesta.expansion %}
+    <p class="consulta-normalizada expansion"
+       title="Sinónimos y variantes del tesauro que se agregaron a la consulta con peso {{ peso_expansion }} (los términos escritos pesan 1).">
+      <span class="rotulo">También buscamos</span>
+      {% for termino, df, origen in respuesta.expansion %}
+        <span class="termino agregado">{{ termino }}<small>por «{{ origen }}» · {{ df|miles }}</small></span>
+      {% endfor %}
+      <a class="alternar-expansion" href="{{ url_for('busqueda.buscar', **dict(request.args.to_dict(), expandir=0, pagina=1, b=None)) }}">Buscar sin sinónimos</a>
+    </p>
+    {% elif not respuesta.expandida %}
+    <p class="consulta-normalizada expansion">
+      <span class="rotulo">Búsqueda sin sinónimos del tesauro.</span>
+      <a class="alternar-expansion" href="{{ url_for('busqueda.buscar', **dict(request.args.to_dict(), expandir=None, pagina=1, b=None)) }}">Volver a usarlos</a>
+    </p>
+    {% endif %}
   </section>
 
   {% if not resultados %}

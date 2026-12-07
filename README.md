@@ -15,6 +15,9 @@ Curso Recuperación de Información Textual, TEC, II semestre 2026. Equipo: Luis
   - elección del índice: P1, P2 o P3;
   - cantidad de resultados por página.
 - **Fragmentos** con los términos de la consulta resaltados, elegidos según la consulta.
+- **Expansión de la consulta** (desarrollo adicional): agrega variantes y sinónimos del tesauro
+  (`palaeontology` → `paleontology`, `duck-billed dinosaur` → `hadrosaur`) con peso 0,5. La línea
+  «También buscamos» los muestra, y un enlace permite repetir la búsqueda sin ellos.
 - **Registro de uso**: cada búsqueda y cada clic quedan en `instancia/paleobusca.db`.
 - Evaluación y métricas: en desarrollo, según el [contrato](CONTRATO.md).
 
@@ -74,6 +77,8 @@ copiaron el lector del índice y el normalizador, sin cambios, desde el commit `
 | Términos obligatorios y excluidos como intersección y resta de listas de postings | La búsqueda avanzada se resuelve con el mismo índice, sin otra estructura | Manning et al. (2008), §1.3 |
 | Fragmento: la ventana de 32 palabras con más términos distintos de la consulta | Un resumen dinámico muestra por qué el documento coincide | Manning et al. (2008), §8.7 |
 | Resaltado normalizando cada palabra con el perfil | Resalta también las formas flexionadas: con P2, `lived` coincide con `live` | Manning et al. (2008), §2.2.4 |
+| Expansión de la consulta con un tesauro manual: `tesauro.txt` del Proyecto 2 (variante → forma canónica, en un solo sentido) y `expansion.txt` (20 grupos de sinónimos del dominio, cada uno con una página de la colección como fuente) | Sube la exhaustividad sin reindexar. En P2 la consulta `palaeontology` no encuentra las páginas que dicen `paleontology` | Manning et al. (2008), §9.2.2 |
+| Términos agregados con peso 0,5 y solo si están en menos de la cuarta parte de la colección | Los términos de la persona deben pesar más. Un término muy común (idf < 2, como `fossil`) solo infla el total. Medido: agregar `dino` a toda consulta con «dinosaur» cambiaba 9 de los 10 primeros resultados | Manning et al. (2008), §6.2.1 y §9.2.2 |
 | Registrar búsquedas y clics | Datos para las estadísticas de uso del documento | Joachims (2002) |
 
 ## Referencias
