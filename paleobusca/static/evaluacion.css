@@ -1,0 +1,118 @@
+/* Modo de evaluacion (/evaluar) y metricas (/metricas). Usa las variables de color de estilo.css
+   para que la estetica sea la misma que la de la busqueda. Todas las clases propias empiezan con ev-. */
+
+.ev-pagina { max-width: 980px; margin: 0 auto; padding: 22px 28px 48px; }
+.ev-pagina.ancha { max-width: 1120px; }
+.ev-pagina h1, .ev-titulo { margin: 4px 0 10px; font: 600 32px/1.15 var(--serif); letter-spacing: -0.01em; }
+.ev-pagina h2 { margin: 0 0 12px; font: 600 20px/1.3 var(--serif); }
+.ev-pagina code { background: var(--fondo); padding: 0 5px; border-radius: 4px; font-size: .92em; }
+.ev-intro { max-width: 760px; color: var(--tinta-suave); margin: 0 0 6px; }
+.ev-nota { color: var(--tinta-suave); font-size: 14px; }
+.ev-alerta { background: #fbefd2; border-radius: 7px; padding: 8px 12px; color: var(--tinta); }
+
+.ev-quien { margin: 10px 0 0 auto; color: var(--tinta-suave); font-size: 14px; white-space: nowrap; }
+.ev-quien strong { color: var(--tinta); }
+.ev-quien + .menu { margin-left: 0; }
+
+.ev-tarjeta {
+  margin: 18px 0; padding: 20px 22px;
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+}
+.ev-aviso { margin: 10px 0; padding: 10px 14px; border-radius: 8px; background: var(--superficie); border: 1px solid var(--borde); }
+.ev-aviso-ok { background: #e5ecdf; border-color: #c8d6bd; }
+.ev-aviso-error { background: #f6e0d6; border-color: #e5bba8; }
+
+/* ---------------------------------------------------------------- formularios */
+.ev-pagina input, .ev-pagina select, .ev-pagina textarea {
+  font: inherit; font-size: 15px; color: var(--tinta); padding: 8px 11px;
+  border: 1px solid var(--borde); border-radius: 7px; background: #fff;
+}
+.ev-pagina input:focus, .ev-pagina select:focus, .ev-pagina textarea:focus {
+  outline: 2px solid rgba(164, 82, 31, .35); border-color: var(--acento);
+}
+.ev-boton {
+  display: inline-block; padding: 8px 16px; border: 1px solid var(--acento); border-radius: 999px;
+  background: #fff; color: var(--acento); font: 600 14px var(--sans); text-decoration: none; cursor: pointer;
+}
+.ev-boton:hover { background: var(--fondo); color: var(--acento-oscuro); }
+.ev-boton.primario { background: var(--acento); color: #fff; }
+.ev-boton.primario:hover { background: var(--acento-oscuro); color: #fff; }
+.ev-fila { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ev-fila input { flex: 1 1 220px; }
+.ev-fila.compacta input { flex: 0 0 84px; }
+.ev-fila.compacta label { display: flex; gap: 8px; align-items: center; color: var(--tinta-suave); font-weight: 600; }
+.ev-columna { display: grid; gap: 12px; max-width: 640px; }
+.ev-columna label { display: grid; gap: 5px; font-weight: 600; font-size: 13px; color: var(--tinta-suave); }
+
+/* ---------------------------------------------------------------- tablas */
+.ev-desplazable { overflow-x: auto; }
+.ev-tabla { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.ev-tabla th, .ev-tabla td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+.ev-tabla th { color: var(--tinta-tenue); font-weight: 600; font-size: 12.5px; }
+.ev-tabla .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ev-consulta { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.ev-etiqueta { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: var(--fondo); white-space: nowrap; }
+.ev-etiqueta.ok { background: #e5ecdf; color: var(--musgo); font-weight: 600; }
+
+/* ---------------------------------------------------------------- pagina de juicios */
+.ev-necesidad {
+  padding: 16px 22px; background: var(--superficie);
+  border: 1px solid var(--borde); border-left: 5px solid var(--acento); border-radius: var(--radio);
+}
+.ev-necesidad h1 { margin: 0 0 10px; font-size: 26px; }
+.ev-necesidad p { margin: 4px 0 8px; }
+.ev-rotulo { text-transform: uppercase; letter-spacing: .07em; font-size: 11.5px; color: var(--tinta-tenue); }
+.ev-resultados { list-style: none; margin: 16px 0; padding: 0; }
+.ev-resultado {
+  display: flex; gap: 18px; justify-content: space-between; margin: 10px 0; padding: 14px 18px;
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+}
+.ev-resultado.marcado { border-color: #cdbfa8; background: #fffefb; }
+.ev-cuerpo { flex: 1; min-width: 0; }
+.ev-cuerpo h2 { margin: 2px 0 6px; font: 600 19px/1.3 var(--serif); overflow-wrap: anywhere; }
+.ev-cuerpo h2 a { text-decoration: none; }
+.ev-cuerpo h2 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ev-cuerpo .fragmento { margin: 0; }
+.ev-juicio { display: flex; flex-direction: column; gap: 6px; flex: 0 0 148px; }
+.ev-op { cursor: pointer; }
+.ev-op input { position: absolute; opacity: 0; pointer-events: none; }
+.ev-op span {
+  display: block; padding: 7px 12px; border: 1px solid var(--borde); border-radius: 999px;
+  background: #fff; font-size: 14px; text-align: center;
+}
+.ev-op:hover span { border-color: var(--tinta-tenue); }
+.ev-op input:focus-visible + span { outline: 2px solid var(--acento); }
+.ev-op.si input:checked + span { background: var(--musgo); border-color: var(--musgo); color: #fff; font-weight: 600; }
+.ev-op.no input:checked + span { background: var(--tinta); border-color: var(--tinta); color: var(--superficie); font-weight: 600; }
+.ev-acciones {
+  position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end;
+  padding: 12px 0; background: var(--fondo); border-top: 1px solid var(--borde);
+}
+.ev-acciones .ev-nota { margin-right: auto; }
+
+/* ---------------------------------------------------------------- metricas */
+.ev-encabezado { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.ev-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 14px 0 6px; }
+.ev-cifra {
+  padding: 14px; text-align: center;
+  background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio);
+}
+.ev-cifra .valor { display: block; font: 600 30px/1.2 var(--serif); color: var(--acento); font-variant-numeric: tabular-nums; }
+.ev-cifra .nombre { color: var(--tinta-suave); font-size: 13px; }
+.ev-cifras.pequenas .valor { font-size: 22px; }
+.ev-grafico { position: relative; height: 300px; margin-bottom: 12px; }
+.ev-dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0 18px; }
+.ev-exportar { display: flex; flex-wrap: wrap; gap: 8px; }
+.definiciones dt { margin-top: 10px; font-weight: 700; }
+.definiciones dd { margin: 2px 0 0; color: var(--tinta-suave); }
+
+@media (max-width: 900px) {
+  .ev-pagina { padding: 16px; }
+  .ev-quien { order: 2; margin: 0; }
+}
+@media (max-width: 640px) {
+  .ev-resultado { flex-direction: column; }
+  .ev-juicio { flex-direction: row; flex-basis: auto; }
+  .ev-op { flex: 1; }
+  .ev-dos { grid-template-columns: 1fr; }
+}

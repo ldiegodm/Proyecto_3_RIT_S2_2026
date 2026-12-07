@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_evaluacion.html" import avisos, quien with context %}
+{% block titulo %}Evaluar: {{ consulta.texto }} · PaleoBusca{% endblock %}
+{% block cabeza %}<link rel="stylesheet" href="{{ url_for('static', filename='evaluacion.css') }}">{% endblock %}
+{% block barra_centro %}{{ quien() }}{% endblock %}
+{% block contenido %}
+<div class="ev-pagina">
+  {{ avisos() }}
+  <p><a href="{{ url_for('evaluacion.inicio') }}">← Todas las consultas</a></p>
+  <section class="ev-necesidad">
+    <div class="ev-rotulo">Consulta</div>
+    <h1 class="ev-consulta">{{ consulta.texto }}</h1>
+    {% if necesidad %}
+    <div class="ev-rotulo">Necesidad de información</div>
+    <p>{{ necesidad }}</p>
+    {% endif %}
+    <p class="ev-nota">Un resultado es <strong>relevante</strong> si a esa persona le sirve para lo que necesita.
+      {{ lista | length }} páginas para calificar.</p>
+  </section>
+
+  {% if not session.get('evaluador') %}
+  <section class="ev-tarjeta">
+    <form method="post" action="{{ url_for('evaluacion.fijar_evaluador') }}" class="ev-fila">
+      <input type="hidden" name="siguiente" value="{{ request.path }}">
+      <input name="evaluador" placeholder="Su nombre o un alias" maxlength="60" required aria-label="Nombre o alias">
+      <button class="ev-boton primario">Empezar a evaluar</button>
+    </form>
+  </section>
+  {% else %}
+  <form method="post" id="form-juicios">
+    <ol class="ev-resultados">
+    {% for r in lista %}
+      {% set previo = previos.get(r.id_doc) %}
+      <li class="ev-resultado {{ 'marcado' if previo is not none }}">
+        <div class="ev-cuerpo">
+          <div class="res-fuente">
+            <span class="res-host">{{ r.dominio }}</span>
+            <span class="res-url">{{ r.url }}</span>
+          </div>
+          <h2><a href="{{ r.url }}" target="_blank" rel="noopener noreferrer">{{ r.titulo or r.url }}</a></h2>
+          {% if r.fragmento %}<p class="fragmento">{{ r.fragmento | html_guardado }}</p>{% endif %}
+        </div>
+        <div class="ev-juicio" role="radiogroup" aria-label="Relevancia de «{{ r.titulo }}»">
+          <label class="ev-op si"><input type="radio" name="rel_{{ r.id_doc }}" value="1" {{ 'checked' if previo == 1 }}><span>Relevante</span></label>
+          <label class="ev-op no"><input type="radio" name="rel_{{ r.id_doc }}" value="0" {{ 'checked' if previo == 0 }}><span>No relevante</span></label>
+        </div>
+      </li>
+    {% endfor %}
+    </ol>
+    <div class="ev-acciones">
+      <span id="progreso" class="ev-nota"></span>
+      <button name="accion" value="guardar" class="ev-boton">Guardar</button>
+      <button name="accion" value="siguiente" class="ev-boton primario">Guardar y seguir con otra consulta</button>
+    </div>
+  </form>
+  <script>
+  (function () {
+    var form = document.getElementById('form-juicios');
+    var items = form.querySelectorAll('.ev-resultado');
+    function actualizar() {
+      var hechos = 0;
+      items.forEach(function (li) {
+        var m = li.querySelector('input:checked');
+        li.classList.toggle('marcado', !!m);
+        if (m) hechos++;
+      });
+      document.getElementById('progreso').textContent = hechos + ' de ' + items.length + ' calificados';
+    }
+    form.addEventListener('change', actualizar);
+    actualizar();
+  })();
+  </script>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "_evaluacion.html" import avisos, quien, perfil with context %}
+{% block titulo %}Evaluar · PaleoBusca{% endblock %}
+{% block cabeza %}<link rel="stylesheet" href="{{ url_for('static', filename='evaluacion.css') }}">{% endblock %}
+{% block barra_centro %}{{ quien() }}{% endblock %}
+{% block contenido %}
+<div class="ev-pagina">
+  {{ avisos() }}
+  <h1 class="ev-titulo">Modo de evaluación</h1>
+  <p class="ev-intro">Aquí no se busca: se califica. Para cada consulta se muestran mezclados los primeros
+    {{ k }} resultados de cada índice ({% for p in perfiles %}{{ perfil(p) }}{{ ', ' if not loop.last }}{% endfor %}),
+    sin puntaje y sin decir de cuál salió cada uno. Marque si cada página <strong>sirve para la necesidad
+    de información</strong> descrita, no solo si contiene las palabras. Puede abrir la página original.</p>
+
+  <section class="ev-tarjeta" id="quien">
+    <h2>1. ¿Quién evalúa?</h2>
+    <form method="post" action="{{ url_for('evaluacion.fijar_evaluador') }}" class="ev-fila">
+      <input name="evaluador" value="{{ session.get('evaluador') or '' }}" placeholder="Su nombre o un alias"
+             maxlength="60" required aria-label="Nombre o alias">
+      <button class="ev-boton primario">{{ 'Cambiar' if session.get('evaluador') else 'Empezar' }}</button>
+    </form>
+  </section>
+
+  {% if session.get('evaluador') %}
+  <section class="ev-tarjeta">
+    <h2>2. Consultas de prueba</h2>
+    {% if es_ejemplo %}
+    <p class="ev-nota ev-alerta">Se están usando las consultas de <strong>ejemplo</strong>
+      (<code>{{ archivo_prueba }}</code>). Las definitivas van en <code>consultas_prueba.csv</code>.</p>
+    {% endif %}
+    {% if prueba %}
+    <div class="ev-desplazable">
+    <table class="ev-tabla">
+      <thead><tr><th>Consulta</th><th>Necesidad de información</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+      {% for p in prueba %}
+        <tr>
+          <td class="ev-consulta">{{ p.texto }}</td>
+          <td>{{ p.necesidad }}</td>
+          <td>{% if p.mios %}<span class="ev-etiqueta ok">{{ p.mios }} juicios suyos</span>{% else %}<span class="ev-etiqueta">pendiente</span>{% endif %}</td>
+          <td>
+            {% if p.id %}<a class="ev-boton" href="{{ url_for('evaluacion.juzgar', id_consulta=p.id) }}">{{ 'Revisar' if p.mios else 'Evaluar' }}</a>
+            {% else %}
+            <form method="post" action="{{ url_for('evaluacion.nueva_consulta') }}">
+              <input type="hidden" name="texto" value="{{ p.texto }}">
+              <input type="hidden" name="necesidad" value="{{ p.necesidad }}">
+              <input type="hidden" name="perfil" value="{{ todos }}">
+              <button class="ev-boton">Evaluar</button>
+            </form>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="ev-nota">No hay archivo de consultas de prueba (<code>consultas_prueba.csv</code>). Puede escribir una consulta abajo.</p>
+    {% endif %}
+  </section>
+
+  <section class="ev-tarjeta">
+    <h2>Otra consulta</h2>
+    <form method="post" action="{{ url_for('evaluacion.nueva_consulta') }}" class="ev-columna">
+      <label>Consulta (en inglés) <input name="texto" required placeholder="when did stegosaurus live"></label>
+      <label>Necesidad de información <textarea name="necesidad" rows="2" placeholder="Qué quiere saber la persona y qué cuenta como útil"></textarea></label>
+      <label>Índices a evaluar
+        <select name="perfil">
+          <option value="{{ todos }}">Todos juntos (recomendado)</option>
+          {% for p in perfiles %}<option value="{{ p }}">Solo {{ perfil(p) }}</option>{% endfor %}
+        </select>
+      </label>
+      <div><button class="ev-boton primario">Buscar y evaluar los primeros {{ k }}</button></div>
+    </form>
+  </section>
+  {% endif %}
+
+  {% if grupos %}
+  <section class="ev-tarjeta">
+    <h2>Consultas evaluadas hasta ahora</h2>
+    <div class="ev-desplazable">
+    <table class="ev-tabla">
+      <thead><tr><th>Consulta</th><th>Índices</th><th class="num">Juicios</th><th class="num">Evaluadores</th><th></th></tr></thead>
+      <tbody>
+      {% for gr in grupos %}
+        <tr>
+          <td class="ev-consulta">{{ gr.texto }}</td>
+          <td>{% for p in gr.perfiles %}{{ perfil(p) }}{{ ', ' if not loop.last }}{% endfor %}</td>
+          <td class="num">{{ gr.juicios }}</td>
+          <td class="num">{{ gr.evaluadores }}</td>
+          <td>{% if session.get('evaluador') %}<a href="{{ url_for('evaluacion.juzgar', id_consulta=gr.id) }}">{{ 'Revisar' if gr.mios else 'Evaluar' }}</a>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

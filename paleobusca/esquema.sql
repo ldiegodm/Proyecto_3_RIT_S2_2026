@@ -26,6 +26,22 @@ CREATE TABLE IF NOT EXISTS juicios (
     PRIMARY KEY (id_consulta, id_doc, evaluador)   -- si cambia de opinion, se reemplaza
 );
 
+-- Ranking que devolvio el buscador cuando se creo una consulta de prueba (tabla propia de la
+-- evaluacion). Se guardan las primeras `profundidad` posiciones ([evaluacion] en paleobusca.conf);
+-- titulo, url, dominio y fragmento solo en las primeras k, que son las que se muestran para juzgar.
+-- Asi todos los evaluadores juzgan la misma lista y las metricas saben que salio aunque no se juzgue.
+CREATE TABLE IF NOT EXISTS resultados (
+    id_consulta INTEGER NOT NULL REFERENCES consultas(id),
+    posicion    INTEGER NOT NULL,         -- 1, 2, 3...
+    id_doc      INTEGER NOT NULL,         -- id en arana.db
+    puntaje     REAL,
+    titulo      TEXT NOT NULL DEFAULT '',
+    url         TEXT NOT NULL DEFAULT '', -- url_original
+    dominio     TEXT NOT NULL DEFAULT '',
+    fragmento   TEXT NOT NULL DEFAULT '', -- HTML del fragmento resaltado (lo arma fragmentos.py)
+    PRIMARY KEY (id_consulta, posicion)
+);
+
 -- ------------------------------------------------------------------ uso (estadisticas)
 -- Cada busqueda que se hace, en el modo de busqueda o en el de evaluacion.
 CREATE TABLE IF NOT EXISTS busquedas (
@@ -49,4 +65,5 @@ CREATE TABLE IF NOT EXISTS clics (
 );
 
 CREATE INDEX IF NOT EXISTS idx_juicios_doc ON juicios(id_doc);
+CREATE INDEX IF NOT EXISTS idx_consultas_texto ON consultas(texto);
 CREATE INDEX IF NOT EXISTS idx_clics_busqueda ON clics(id_busqueda);

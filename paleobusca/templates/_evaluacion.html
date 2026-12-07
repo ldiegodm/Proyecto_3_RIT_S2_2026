@@ -1,0 +1,19 @@
+{# Piezas comunes del modo de evaluacion y de la pagina de metricas. #}
+
+{% macro avisos() %}
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% for categoria, mensaje in mensajes %}<div class="ev-aviso ev-aviso-{{ categoria }}">{{ mensaje }}</div>{% endfor %}
+  {% endwith %}
+{% endmacro %}
+
+{% macro quien() %}
+  {% if session.get('evaluador') %}
+  <span class="ev-quien">Evaluando como <strong>{{ session.get('evaluador') }}</strong>
+    · <a href="{{ url_for('evaluacion.inicio') }}#quien">cambiar</a></span>
+  {% endif %}
+{% endmacro %}
+
+{% macro perfil(p) %}{{ NOMBRES_PERFIL.get(p, p) }}{% endmacro %}
+
+{# Numero con 3 decimales, o una raya si no esta definido (por ejemplo, R = 0) #}
+{% macro n(v, dec=3) %}{% if v is none %}—{% else %}{{ "%.*f" | format(dec, v) }}{% endif %}{% endmacro %}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% from "_evaluacion.html" import avisos, quien, perfil, n with context %}
+{% block titulo %}Métricas · PaleoBusca{% endblock %}
+{% block cabeza %}<link rel="stylesheet" href="{{ url_for('static', filename='evaluacion.css') }}">{% endblock %}
+{% block barra_centro %}{{ quien() }}{% endblock %}
+{% block contenido %}
+<div class="ev-pagina ancha">
+{{ avisos() }}
+<div class="ev-encabezado">
+  <h1>Métricas de evaluación</h1>
+  <form method="get" class="ev-fila compacta">
+    <label>k <input type="number" name="k" min="1" max="{{ profundidad }}" value="{{ d.k }}"></label>
+    <button class="ev-boton">Recalcular</button>
+  </form>
+</div>
+
+{% if not d.por_consulta %}
+<p class="ev-aviso">Todavía no hay consultas evaluadas. Empiece en <a href="{{ url_for('evaluacion.inicio') }}">Evaluar</a>.</p>
+{% else %}
+
+<section class="ev-cifras">
+  <div class="ev-cifra"><span class="valor">{{ n(d.general.p_k) }}</span><span class="nombre">{{ d.nombres.p_k }}</span></div>
+  <div class="ev-cifra"><span class="valor">{{ n(d.general.ap) }}</span><span class="nombre">MAP</span></div>
+  <div class="ev-cifra"><span class="valor">{{ n(d.general.ndcg) }}</span><span class="nombre">{{ d.nombres.ndcg }}</span></div>
+  <div class="ev-cifra"><span class="valor">{{ n(d.general.rr) }}</span><span class="nombre">MRR</span></div>
+  <div class="ev-cifra"><span class="valor">{{ n(d.general.recall) }}</span><span class="nombre">{{ d.nombres.recall }}</span></div>
+</section>
+<p class="ev-nota">Promedio de {{ d.general.consultas }} consultas-perfil con al menos un relevante conocido.
+{% if d.sin_relevantes %}Sin ningún relevante (no entran en los promedios): {{ d.sin_relevantes | join(', ') }}.{% endif %}</p>
+
+<section class="ev-tarjeta">
+  <h2>Comparación entre perfiles</h2>
+  <div class="ev-grafico"><canvas id="g-perfiles"></canvas></div>
+  <table class="ev-tabla">
+    <thead><tr><th>Perfil</th><th class="num">Consultas</th><th class="num">{{ d.nombres.p_k }}</th><th class="num">MAP</th><th class="num">{{ d.nombres.ndcg }}</th><th class="num">MRR</th><th class="num">{{ d.nombres.recall }}</th><th class="num">R-prec.</th></tr></thead>
+    <tbody>
+    {% for p in d.perfiles %}{% set r = d.resumen[p] %}
+      <tr><td>{{ perfil(p) }}</td><td class="num">{{ r.consultas }}</td><td class="num">{{ n(r.p_k) }}</td><td class="num">{{ n(r.ap) }}</td><td class="num">{{ n(r.ndcg) }}</td><td class="num">{{ n(r.rr) }}</td><td class="num">{{ n(r.recall) }}</td><td class="num">{{ n(r.rprec) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if d.perfiles | length > 1 %}
+  <p class="ev-nota">Solo con las {{ d.textos_comunes | length }} consultas evaluadas en todos los perfiles (comparación justa):</p>
+  <table class="ev-tabla">
+    <thead><tr><th>Perfil</th><th class="num">{{ d.nombres.p_k }}</th><th class="num">MAP</th><th class="num">{{ d.nombres.ndcg }}</th><th class="num">MRR</th><th class="num">{{ d.nombres.recall }}</th></tr></thead>
+    <tbody>
+    {% for p in d.perfiles %}{% set r = d.resumen_comunes[p] %}
+      <tr><td>{{ perfil(p) }}</td><td class="num">{{ n(r.p_k) }}</td><td class="num">{{ n(r.ap) }}</td><td class="num">{{ n(r.ndcg) }}</td><td class="num">{{ n(r.rr) }}</td><td class="num">{{ n(r.recall) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% for c in d.comparaciones %}
+  <p class="ev-nota"><strong>¿La diferencia entre {{ perfil(c.a) }} y {{ perfil(c.b) }} es significativa?</strong>
+  Prueba de aleatorización pareada sobre {{ c.consultas }} consultas comunes (valor p &lt; 0,05 = diferencia real):</p>
+  <table class="ev-tabla">
+    <thead><tr><th>Métrica</th><th class="num">{{ perfil(c.a) }}</th><th class="num">{{ perfil(c.b) }}</th><th class="num">Gana {{ perfil(c.a) }}</th><th class="num">Gana {{ perfil(c.b) }}</th><th class="num">Valor p</th><th>Conclusión</th></tr></thead>
+    <tbody>
+    {% for clave, nombre in [('ap', 'MAP'), ('p_k', d.nombres.p_k), ('ndcg', d.nombres.ndcg)] %}{% set x = c[clave] %}
+      <tr><td>{{ nombre }}</td><td class="num">{{ n(x.media_a) }}</td><td class="num">{{ n(x.media_b) }}</td>
+        <td class="num">{{ x.gana_a }}</td><td class="num">{{ x.gana_b }}</td><td class="num">{{ n(x.p) }}</td>
+        <td>{% if x.p is none %}faltan consultas{% elif x.p < 0.05 %}diferencia significativa{% else %}no se puede afirmar que haya diferencia{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+  {% endif %}
+</section>
+
+<div class="ev-dos">
+  <section class="ev-tarjeta">
+    <h2>Precisión en cada posición (P@1 … P@{{ d.k }})</h2>
+    <div class="ev-grafico"><canvas id="g-pk"></canvas></div>
+  </section>
+  <section class="ev-tarjeta">
+    <h2>Curva precisión-recall interpolada (11 puntos)</h2>
+    <div class="ev-grafico"><canvas id="g-11"></canvas></div>
+  </section>
+</div>
+
+<section class="ev-tarjeta">
+  <h2>Precisión promedio (AP) por consulta</h2>
+  <div class="ev-grafico alto" style="height: {{ 120 + 28 * (d.por_consulta | map(attribute='texto') | unique | list | length) }}px"><canvas id="g-consultas"></canvas></div>
+</section>
+
+<section class="ev-tarjeta">
+  <h2>Detalle por consulta</h2>
+  <div class="ev-desplazable">
+  <table class="ev-tabla">
+    <thead><tr><th>Consulta</th><th>Perfil</th><th class="num">Juzgados en top {{ d.k }}</th><th class="num">R</th><th class="num">{{ d.nombres.p_k }}</th><th class="num">AP</th><th class="num">{{ d.nombres.ndcg }}</th><th class="num">RR</th><th class="num">{{ d.nombres.recall }}</th></tr></thead>
+    <tbody>
+    {% for f in d.por_consulta %}
+      <tr><td class="ev-consulta"><a href="{{ url_for('evaluacion.juzgar', id_consulta=f.id) }}">{{ f.texto }}</a></td><td>{{ perfil(f.perfil) }}</td>
+        <td class="num">{{ f.juzgados_k }} / {{ [d.k, f.resultados] | min }}</td><td class="num">{{ f.R }}</td>
+        <td class="num">{{ n(f.p_k) }}</td><td class="num">{{ n(f.ap) }}</td><td class="num">{{ n(f.ndcg) }}</td><td class="num">{{ n(f.rr) }}</td><td class="num">{{ n(f.recall) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="ev-nota">R = documentos relevantes conocidos para la consulta, reunidos de todos los perfiles (pooling).
+  Un resultado sin juzgar cuenta como no relevante.</p>
+</section>
+
+<section class="ev-tarjeta">
+  <h2>Estadísticas de uso</h2>
+  {% set u = d.uso %}
+  <div class="ev-cifras pequenas">
+    <div class="ev-cifra"><span class="valor">{{ u.evaluadores }}</span><span class="nombre">evaluadores</span></div>
+    <div class="ev-cifra"><span class="valor">{{ u.consultas_juzgadas }}</span><span class="nombre">consultas juzgadas</span></div>
+    <div class="ev-cifra"><span class="valor">{{ u.juicios }}</span><span class="nombre">juicios</span></div>
+    <div class="ev-cifra"><span class="valor">{{ n(u.relevantes_pct, 1) }} %</span><span class="nombre">juicios «relevante»</span></div>
+    <div class="ev-cifra"><span class="valor">{{ n(u.acuerdo.acuerdo_observado) }}</span><span class="nombre">acuerdo observado</span></div>
+    <div class="ev-cifra"><span class="valor">{{ n(u.acuerdo.kappa_promedio) }}</span><span class="nombre">kappa de Cohen</span></div>
+  </div>
+  <p class="ev-nota">Acuerdo sobre {{ u.acuerdo.items_con_varios }} documentos juzgados por dos o más personas;
+  kappa promedio de {{ u.acuerdo.pares_de_evaluadores }} pares de evaluadores.</p>
+  <div class="ev-dos">
+    <table class="ev-tabla">
+      <thead><tr><th>Evaluador</th><th class="num">Juicios</th><th class="num">Consultas</th></tr></thead>
+      <tbody>{% for e in u.por_evaluador %}<tr><td>{{ e.evaluador }}</td><td class="num">{{ e.juicios }}</td><td class="num">{{ e.consultas }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <div class="ev-grafico"><canvas id="g-dias"></canvas></div>
+  </div>
+</section>
+
+<section class="ev-tarjeta">
+  <h2>Exportar (CSV)</h2>
+  <p class="ev-exportar">
+    <a class="ev-boton" href="{{ url_for('metricas.exportar', nombre='juicios', k=d.k) }}">Juicios</a>
+    <a class="ev-boton" href="{{ url_for('metricas.exportar', nombre='metricas_por_consulta', k=d.k) }}">Métricas por consulta</a>
+    <a class="ev-boton" href="{{ url_for('metricas.exportar', nombre='metricas_resumen', k=d.k) }}">Resumen por perfil</a>
+    <a class="ev-boton" href="{{ url_for('metricas.exportar', nombre='curvas', k=d.k) }}">Curvas</a>
+    <a class="ev-boton" href="{{ url_for('metricas.exportar', nombre='uso', k=d.k) }}">Estadísticas de uso</a>
+  </p>
+</section>
+{% endif %}
+
+<section class="ev-tarjeta definiciones">
+  <h2>Qué mide cada métrica</h2>
+  <dl>
+    <dt>{{ d.nombres.p_k }}</dt><dd>Fracción de los primeros {{ d.k }} resultados que son relevantes. Es lo que ve la persona en la primera página.</dd>
+    <dt>MAP</dt><dd>Media de la precisión promedio (AP). AP promedia la precisión en cada posición donde aparece un relevante y divide entre R, así que premia poner los relevantes arriba y castiga no encontrarlos.</dd>
+    <dt>{{ d.nombres.ndcg }}</dt><dd>Ganancia acumulada descontada: cada relevante vale 1/log₂(posición+1), normalizado por el mejor orden posible (1 = perfecto).</dd>
+    <dt>MRR</dt><dd>Media del rango recíproco: 1/posición del primer relevante. Mide qué tan pronto aparece la primera respuesta útil.</dd>
+    <dt>{{ d.nombres.recall }}</dt><dd>Relevantes encontrados en los primeros {{ d.k }} entre todos los relevantes conocidos (de cualquier perfil). Es relativo: no se conoce el total real de la colección.</dd>
+  </dl>
+</section>
+</div>
+{% if d.por_consulta %}
+<script src="{{ url_for('static', filename='chart.umd.min.js') }}"></script>
+<script>window.DATOS_METRICAS = {{ d | tojson }}; window.NOMBRES_PERFIL = {{ NOMBRES_PERFIL | tojson }};</script>
+<script src="{{ url_for('static', filename='metricas.js') }}"></script>
+{% endif %}
+{% endblock %}
