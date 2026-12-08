@@ -5,12 +5,7 @@
 <title>PaleoBusca — Proyecto 3: Búsqueda y evaluación</title>
 <!--
   Borrador del documento del proyecto 3, con el mismo formato que el del proyecto 2.
-  Pendiente (Marlon):
-    - Capturas: cada recuadro amarillo "Captura" dice qué tomar y con qué nombre guardarla en img/.
-      Al tenerla, reemplazar el recuadro por el <div class="figura foto"> que está comentado debajo.
-    - Sección 6 (estadísticas de uso) y las conclusiones 15 a 20: con los números de
-      `python herramientas/exportar_informe.py` (exportes/informe.md) después de las sesiones.
-    - Números de página del índice, foto del equipo y memes (anexo).
+  Pendiente: números de página del índice al exportar a PDF.
 -->
 <style>
   @page { size: letter; margin: 2.2cm 2.3cm 2.2cm 2.3cm;
@@ -400,7 +395,7 @@ evalúa exactamente lo que ve quien busca.</p>
 
 <p>Doce consultas que cubren los tipos de la necesidad de información (Broder, 2002). Cada una trae una
 necesidad escrita para el evaluador, que dice qué sirve y qué no (archivo <code>consultas_prueba.csv</code>).
-El total de resultados es con P2.</p>
+El total de resultados es con P2. Diego juzgó además cuatro consultas del archivo de ejemplo (sección 6.1).</p>
 
 <table class="tabla-chica">
 <thead><tr><th class="n">#</th><th>Consulta</th><th>Tipo</th><th>Necesidad (resumen)</th><th class="n">Resultados</th></tr></thead>
@@ -440,9 +435,7 @@ métricas de cada perfil por separado con una sola tabla.</p>
 <p>La página <code>/metricas</code> calcula todo a partir de los juicios guardados: cada métrica por consulta y el
 promedio por perfil, con números y gráficos. El enunciado pide al menos 3 métricas; se implementaron 6.</p>
 
-<div class="nota"><p><b>Captura:</b> la parte de arriba de <code>/metricas</code> con los resúmenes y la comparación entre perfiles (guardar como <code>img/metricas.png</code>), y uno o dos gráficos (<code>img/grafico_pk.png</code>, <code>img/curva_pr.png</code>).</p></div>
-<!-- <div class="figura foto"><img src="img/metricas.png" alt="Página de métricas"></div>
-<p class="leyenda">Figura 7. Página de métricas.</p> -->
+<p>La figura 7 (sección 6.3) muestra la página con los datos de las sesiones.</p>
 
 <h2 id="s5-1">5.1 Métricas elegidas</h2>
 
@@ -496,77 +489,174 @@ además escribe las tablas de la sección 6.</p>
 <!-- ======================================================= 6 -->
 <h1 id="s6">6. Estadísticas de uso</h1>
 
-<div class="nota"><p><b>Pendiente:</b> llenar con los números de <code>exportes/informe.md</code>
-(<code>python herramientas/exportar_informe.py</code>) después de las sesiones con evaluadores, y agregar las
-capturas de los gráficos de <code>/metricas</code>.</p></div>
+<p>Cada evaluador juzgó en su computadora y guardó su base en <code>evaluaciones/&lt;nombre&gt;.db</code>. Las tres
+bases se juntaron con <code>herramientas/combinar_bases.py</code>, y los números de esta sección salen de
+<code>herramientas/exportar_informe.py</code> (<code>exportes/informe.md</code> y los CSV). El programa avisa si dos
+bases tienen un ranking distinto para la misma consulta; no hubo avisos, así que los tres evaluadores juzgaron los
+mismos resultados. Salvo que se diga otra cosa, el juicio final es el de la sección 5.2: mayoría, y en empate,
+relevante.</p>
 
 <h2>6.1 Sesiones de evaluación</h2>
 <table class="junto">
 <thead><tr><th>Dato</th><th class="n">Valor</th></tr></thead>
 <tbody>
-<tr><td>Evaluadores</td><td class="n">—</td></tr>
-<tr><td>Consultas juzgadas</td><td class="n">—</td></tr>
-<tr><td>Juicios</td><td class="n">—</td></tr>
-<tr><td>Juicios «relevante»</td><td class="n">— %</td></tr>
-<tr><td>Acuerdo observado / kappa de Cohen</td><td class="n">— / —</td></tr>
+<tr><td>Evaluadores</td><td class="n">3</td></tr>
+<tr><td>Consultas juzgadas (consultas × perfil)</td><td class="n">16 (48)</td></tr>
+<tr><td>Juicios (documento × evaluador)</td><td class="n">435</td></tr>
+<tr><td>Documentos distintos juzgados (pool)</td><td class="n">254 (15,9 por consulta)</td></tr>
+<tr><td>Documentos relevantes, por mayoría</td><td class="n">228</td></tr>
+<tr><td>Juicios «relevante»</td><td class="n">69,7 %</td></tr>
+<tr><td>Documentos juzgados por 2 o más personas</td><td class="n">168</td></tr>
+<tr><td>Acuerdo observado / kappa de Cohen</td><td class="n">0,485 / −0,03</td></tr>
 </tbody>
 </table>
-<p class="leyenda">Tabla 7. Sesiones de evaluación.</p>
+<p class="leyenda">Tabla 7. Sesiones de evaluación (7 y 8 de diciembre de 2026).</p>
+
+<table class="junto">
+<thead><tr><th>Evaluador</th><th class="n">Consultas</th><th class="n">Juicios</th><th class="n">Marcó relevante</th></tr></thead>
+<tbody>
+<tr><td>Luis Diego</td><td class="n">12</td><td class="n">168</td><td class="n">45,8 %</td></tr>
+<tr><td>Marlon</td><td class="n">12</td><td class="n">188</td><td class="n">79,3 %</td></tr>
+<tr><td>Diego</td><td class="n">5</td><td class="n">79</td><td class="n">97,5 %</td></tr>
+</tbody>
+</table>
+<p class="leyenda">Tabla 8. Juicios por evaluador.</p>
+
+<p>Luis Diego y Marlon juzgaron las 12 consultas de la tabla 5. Diego juzgó las 5 consultas del archivo de ejemplo
+(<code>consultas_prueba.ejemplo.csv</code>). Una de ellas, <code>when did stegosaurus live</code>, también está en la
+tabla 5; las otras cuatro (<code>tyrannosaurus rex teeth</code>, <code>what caused the extinction of the
+dinosaurs</code>, <code>feathered dinosaurs china</code> y <code>how are fossils formed</code>) solo tienen sus juicios.
+En total se evaluaron 16 consultas: 11 con dos evaluadores, 1 con tres y 4 con uno.</p>
+
+<p><b>Acuerdo.</b> El kappa de Cohen es prácticamente 0: en los 168 documentos juzgados por más de una persona, los
+evaluadores coinciden lo mismo que si respondieran al azar con sus propias proporciones. Según Manning et al. (2008,
+§8.5), por debajo de 0,67 el acuerdo es dudoso. La causa principal se ve en la tabla 8: cada evaluador usó un criterio
+distinto. Luis Diego marcó relevante menos de la mitad de las páginas, Marlon cuatro de cada cinco y Diego casi todas.
+Las necesidades escritas (tabla 5) dicen qué sirve y qué no, pero no bastaron para unificar el criterio.</p>
+
+<p><b>¿Cambian las conclusiones con otra regla?</b> Con dos evaluadores, la regla de empate decide el juicio final de
+casi todos los documentos en desacuerdo. Por eso se recalculó todo con la regla opuesta (empate = no relevante),
+que equivale a quedarse con el evaluador más estricto. Voorhees (2000) encontró que en TREC los valores absolutos
+cambian mucho entre evaluadores, pero el orden de los sistemas casi no cambia. Aquí pasa lo mismo: P@10 baja de
+0,90 a 0,57, pero el orden por MAP es igual con las dos reglas, P2 &gt; P3 &gt; P1 (tablas 9 y 11).</p>
 
 <h2>6.2 Uso del buscador</h2>
-<p>Sale del registro de búsquedas y clics (sección 2.4), solo de las búsquedas normales. Es el análisis de
-bitácoras de consultas de Jansen y Spink (2006). La posición de los clics muestra el sesgo hacia los
-primeros resultados (Joachims et al., 2005).</p>
-<table class="junto">
-<thead><tr><th>Dato</th><th class="n">Valor</th></tr></thead>
-<tbody>
-<tr><td>Búsquedas / consultas distintas</td><td class="n">— / —</td></tr>
-<tr><td>Palabras por consulta (promedio)</td><td class="n">—</td></tr>
-<tr><td>Búsquedas sin resultados</td><td class="n">— %</td></tr>
-<tr><td>Con búsqueda avanzada / con sinónimos agregados</td><td class="n">— % / — %</td></tr>
-<tr><td>Búsquedas con algún clic</td><td class="n">— %</td></tr>
-<tr><td>Posición promedio del clic</td><td class="n">—</td></tr>
-<tr><td>Tiempo mediano de una consulta</td><td class="n">— ms</td></tr>
-</tbody>
-</table>
-<p class="leyenda">Tabla 8. Uso del buscador. Agregar debajo las consultas más frecuentes y los clics por posición.</p>
+<p>El registro de búsquedas y clics (sección 2.4) es para el análisis de bitácoras de consultas de Jansen y Spink
+(2006) y para ver el sesgo de los clics hacia los primeros resultados (Joachims et al., 2005). En las sesiones, los
+evaluadores solo usaron el modo de evaluación, así que las bases tienen <b>87 búsquedas de evaluación</b> (una por
+consulta y perfil al generar cada ranking) y <b>ninguna búsqueda normal ni ningún clic</b>. Por eso la parte «Uso del
+buscador» de <code>/metricas</code> queda vacía con estos datos. El registro sí funciona: lo cubre la prueba
+<code>test_uso_del_buscador</code> y se verificó durante el desarrollo.</p>
+<p>Sí se puede medir el tiempo de respuesta con las búsquedas de evaluación: la mediana es de <b>97 ms</b> (de 6 a
+775 ms). El promedio fue de 161 ms con P1, 131 ms con P2 y 124 ms con P3. P1 es el más
+lento, en parte porque no quita palabras como <code>how</code> o <code>did</code>, que tienen listas de postings muy largas.</p>
 
 <h2>6.3 Resultados por perfil</h2>
+<div class="figura foto"><img src="img/metricas.png" alt="Página de métricas"></div>
+<p class="leyenda">Figura 7. Página <code>/metricas</code> con los datos de las tres sesiones.</p>
+
 <table>
-<thead><tr><th>Perfil</th><th class="n">P@10</th><th class="n">MAP</th><th class="n">nDCG@10</th><th class="n">MRR</th><th class="n">Recall rel.@10</th></tr></thead>
+<thead><tr><th>Perfil</th><th class="n">P@10</th><th class="n">MAP</th><th class="n">nDCG@10</th><th class="n">MRR</th><th class="n">Recall rel.@10</th><th class="n">R-prec.</th></tr></thead>
 <tbody>
-<tr><td>P1 · base</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
-<tr><td>P2 · stemming</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
-<tr><td>P3 · completo</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+<tr><td>P1 · base</td><td class="n">0,881</td><td class="n">0,718</td><td class="n">0,876</td><td class="n">0,891</td><td class="n">0,652</td><td class="n">0,729</td></tr>
+<tr><td>P2 · stemming</td><td class="n"><b>0,919</b></td><td class="n"><b>0,781</b></td><td class="n"><b>0,889</b></td><td class="n">0,812</td><td class="n"><b>0,681</b></td><td class="n"><b>0,749</b></td></tr>
+<tr><td>P3 · completo</td><td class="n">0,894</td><td class="n">0,780</td><td class="n">0,884</td><td class="n"><b>0,896</b></td><td class="n">0,658</td><td class="n">0,740</td></tr>
 </tbody>
 </table>
-<p class="leyenda">Tabla 9. Promedio por perfil. Agregar debajo la tabla de significancia (valor p de cada par).</p>
+<p class="leyenda">Tabla 9. Promedio de las 16 consultas por perfil (empate = relevante). Las 16 se evaluaron en los tres perfiles, así que la comparación es justa.</p>
+
+<table class="tabla-chica">
+<thead><tr><th>Par</th><th class="n">MAP</th><th class="n">Gana cada uno</th><th class="n">Valor p</th><th class="n">P@10: valor p</th><th class="n">nDCG@10: valor p</th></tr></thead>
+<tbody>
+<tr><td>P1 vs P2</td><td class="n">0,718 / 0,781</td><td class="n">6 / 9</td><td class="n">0,071</td><td class="n">0,391</td><td class="n">0,744</td></tr>
+<tr><td>P1 vs P3</td><td class="n">0,718 / 0,780</td><td class="n">8 / 7</td><td class="n">0,130</td><td class="n">0,844</td><td class="n">0,848</td></tr>
+<tr><td>P2 vs P3</td><td class="n">0,781 / 0,780</td><td class="n">8 / 6</td><td class="n">0,972</td><td class="n">0,312</td><td class="n">0,750</td></tr>
+</tbody>
+</table>
+<p class="leyenda">Tabla 10. Prueba de aleatorización pareada sobre las 16 consultas (Smucker et al., 2007). «Gana cada uno» cuenta las consultas en que cada perfil tuvo mejor AP.</p>
+
+<table class="tabla-chica">
+<thead><tr><th>Perfil</th><th class="n">P@10</th><th class="n">MAP</th><th class="n">nDCG@10</th><th class="n">MRR</th><th class="n">Recall rel.@10</th></tr></thead>
+<tbody>
+<tr><td>P1 · base</td><td class="n">0,537</td><td class="n">0,527</td><td class="n">0,656</td><td class="n">0,703</td><td class="n">0,641</td></tr>
+<tr><td>P2 · stemming</td><td class="n"><b>0,594</b></td><td class="n"><b>0,640</b></td><td class="n"><b>0,730</b></td><td class="n">0,725</td><td class="n"><b>0,716</b></td></tr>
+<tr><td>P3 · completo</td><td class="n">0,569</td><td class="n">0,608</td><td class="n">0,706</td><td class="n"><b>0,766</b></td><td class="n">0,691</td></tr>
+</tbody>
+</table>
+<p class="leyenda">Tabla 11. Las mismas métricas con empate = no relevante. Con esta regla, P2 supera a P1 en MAP en 10 de las 16 consultas, con valor p = 0,018; P1 contra P3 da p = 0,057.</p>
+
+<div class="figura foto"><img src="img/graficos_pk_curva.png" alt="P@k y curva precisión-recall por perfil"></div>
+<p class="leyenda">Figura 8. P@k para k = 1…10 y curva precisión-recall interpolada en 11 puntos.</p>
+
+<p>P2 tiene el mejor P@10, MAP, nDCG@10 y recall relativo, pero el peor MRR: su primer resultado es relevante en el
+63 % de las consultas, contra 81 % de P1 y P3 (figura 8, izquierda). Desde la tercera posición P2 alcanza a los otros
+y se queda arriba. La curva precisión-recall (figura 8, derecha) muestra que la ventaja de P2 y P3 sobre P1 está en
+la parte de recall alto: a partir de 0,4 de recall, P1 pierde precisión antes que los otros dos. Ninguna diferencia es
+significativa con la regla de la sección 5.2: con 16 consultas, la más cercana es P1 contra P2 en MAP (p = 0,071).</p>
 
 <h2>6.4 Resultados por consulta</h2>
-<p>Tabla de AP y P@10 por consulta y perfil, y el gráfico de AP por consulta. Preguntas para comentar:</p>
+<table class="tabla-chica">
+<thead><tr><th rowspan="2">Consulta</th><th class="n" rowspan="2">R</th><th class="n" colspan="3">P@10</th><th class="n" colspan="3">AP</th></tr>
+<tr><th class="n">P1</th><th class="n">P2</th><th class="n">P3</th><th class="n">P1</th><th class="n">P2</th><th class="n">P3</th></tr></thead>
+<tbody>
+<tr><td><code>when did stegosaurus live</code></td><td class="n">13</td><td class="n">1,00</td><td class="n">1,00</td><td class="n">1,00</td><td class="n"><b>0,97</b></td><td class="n">0,94</td><td class="n">0,95</td></tr>
+<tr><td><code>tyrannosaurus rex teeth</code></td><td class="n">13</td><td class="n">0,90</td><td class="n">0,90</td><td class="n">0,90</td><td class="n"><b>0,76</b></td><td class="n">0,76</td><td class="n">0,71</td></tr>
+<tr><td><code>what caused the extinction of the dinosaurs</code></td><td class="n">15</td><td class="n">0,70</td><td class="n">0,90</td><td class="n">0,80</td><td class="n">0,43</td><td class="n"><b>0,70</b></td><td class="n">0,59</td></tr>
+<tr><td><code>feathered dinosaurs china</code></td><td class="n">18</td><td class="n">0,90</td><td class="n">0,90</td><td class="n">0,90</td><td class="n">0,58</td><td class="n"><b>0,61</b></td><td class="n">0,60</td></tr>
+<tr><td><code>how are fossils formed</code></td><td class="n">18</td><td class="n">1,00</td><td class="n">1,00</td><td class="n">1,00</td><td class="n">0,61</td><td class="n">0,75</td><td class="n"><b>0,77</b></td></tr>
+<tr><td><code>how do fossils form</code></td><td class="n">13</td><td class="n">0,40</td><td class="n">0,80</td><td class="n">0,70</td><td class="n">0,15</td><td class="n">0,53</td><td class="n"><b>0,56</b></td></tr>
+<tr><td><code>t. rex vs spinosaurus size</code></td><td class="n">9</td><td class="n">0,90</td><td class="n">0,90</td><td class="n">0,90</td><td class="n"><b>0,96</b></td><td class="n">0,95</td><td class="n">0,95</td></tr>
+<tr><td><code>why did the dinosaurs go extinct</code></td><td class="n">21</td><td class="n">0,80</td><td class="n">0,90</td><td class="n">1,00</td><td class="n">0,47</td><td class="n">0,51</td><td class="n"><b>0,77</b></td></tr>
+<tr><td><code>what did triceratops eat</code></td><td class="n">10</td><td class="n">0,90</td><td class="n">0,90</td><td class="n">0,70</td><td class="n"><b>0,89</b></td><td class="n">0,89</td><td class="n">0,82</td></tr>
+<tr><td><code>are birds dinosaurs</code></td><td class="n">13</td><td class="n">0,90</td><td class="n">1,00</td><td class="n">1,00</td><td class="n">0,76</td><td class="n">0,89</td><td class="n"><b>0,90</b></td></tr>
+<tr><td><code>velociraptor feathers</code></td><td class="n">14</td><td class="n">1,00</td><td class="n">1,00</td><td class="n">1,00</td><td class="n">0,98</td><td class="n"><b>1,00</b></td><td class="n">0,91</td></tr>
+<tr><td><code>largest sauropod</code></td><td class="n">17</td><td class="n">1,00</td><td class="n">0,80</td><td class="n">0,80</td><td class="n"><b>0,73</b></td><td class="n">0,58</td><td class="n">0,56</td></tr>
+<tr><td><code>how do scientists date fossils</code></td><td class="n">16</td><td class="n">1,00</td><td class="n">0,90</td><td class="n">0,90</td><td class="n">0,77</td><td class="n"><b>0,78</b></td><td class="n">0,77</td></tr>
+<tr><td><code>mary anning</code></td><td class="n">14</td><td class="n">1,00</td><td class="n">1,00</td><td class="n">1,00</td><td class="n"><b>1,00</b></td><td class="n">1,00</td><td class="n">0,99</td></tr>
+<tr><td><code>burgess shale</code></td><td class="n">9</td><td class="n">0,90</td><td class="n">0,90</td><td class="n">0,90</td><td class="n"><b>0,84</b></td><td class="n"><b>0,84</b></td><td class="n"><b>0,84</b></td></tr>
+<tr><td><code>natural history museum dinosaur gallery</code></td><td class="n">15</td><td class="n">0,80</td><td class="n">0,90</td><td class="n">0,80</td><td class="n">0,60</td><td class="n">0,78</td><td class="n"><b>0,80</b></td></tr>
+</tbody>
+</table>
+<p class="leyenda">Tabla 12. P@10 y AP por consulta y perfil; en negrita, el mejor AP. R es la cantidad de relevantes conocidos en el pool.</p>
+
+<div class="figura foto"><img src="img/ap_por_consulta.png" alt="AP por consulta y perfil"></div>
+<p class="leyenda">Figura 9. AP por consulta y perfil.</p>
+
 <ul>
-<li>¿Qué perfil tiene mejor MAP y nDCG@10? ¿La diferencia es significativa?</li>
-<li>¿En qué consultas falla PaleoBusca (AP bajo) y por qué: la colección no tiene el tema, la normalización
-separa formas que deberían unirse o la consulta es ambigua?</li>
-<li>¿El MRR es alto aunque P@10 sea bajo?</li>
+<li><b>Consultas con nombres propios o términos raros</b>, como <code>Mary Anning</code>, <code>when did stegosaurus live</code>,
+<code>Velociraptor feathers</code> y <code>T. rex vs Spinosaurus size</code>, tienen AP de 0,91 o más en los tres perfiles. El
+término raro tiene un idf alto y domina el coseno.</li>
+<li><b>La peor fue <code>how do fossils form</code> con P1</b> (AP 0,15; P@10 0,40). P1 busca <code>how</code>, <code>do</code>,
+<code>fossils</code> y <code>form</code> tal cual. P2 y P3 la reducen a <code>fossil</code> y <code>form</code>, que también
+encuentran <code>fossil</code>, <code>formed</code> y <code>forms</code>, y suben a 0,53 y 0,56.</li>
+<li><b>Extinción.</b> En <code>what caused the extinction of the dinosaurs</code>, el stemming de P2 lleva
+<code>extinction</code> a <code>extinct</code> y une las dos palabras: el AP sube de 0,43 (P1) a 0,70. P3 lematiza y deja
+<code>extinction</code> aparte de <code>extinct</code>, y queda en el medio (0,59). En <code>why did the dinosaurs go
+extinct</code>, en cambio, P3 es el mejor (0,77 contra 0,47 y 0,51).</li>
+<li><b><code>largest sauropod</code></b> es la única consulta donde P1 gana con claridad (0,73 contra 0,58 y 0,56). P3
+lematiza <code>largest</code> a <code>large</code>, una palabra muy común, y la consulta pierde precisión. P2 busca las mismas dos palabras que P1;
+ahí la diferencia viene de los pesos de cada índice y de la expansión.</li>
+<li><b>Los juicios pesan tanto como el ranking.</b> <code>how do fossils form</code> y <code>how are fossils formed</code>
+quedan iguales en P2 (<code>fossil form</code>), así que tienen el mismo ranking. Aun así, la primera tiene AP 0,53 con los
+juicios de Luis Diego y Marlon, y la segunda 0,75 con los de Diego.</li>
 </ul>
 
 <h2>6.5 Limitaciones</h2>
 <ul>
 <li><b>Recall relativo:</b> solo cuenta los relevantes que encontró algún perfil; uno que ninguno recuperó no se
 conoce (Zobel, 1998).</li>
-<li><b>Pocas consultas y evaluadores:</b> TREC usa 50 temas; con 12 la varianza es alta. Por eso se informa el valor p.</li>
-<li><b>Evaluadores no expertos:</b> estudiantes y conocidos, no paleontólogos. Coincide con el público de
-PaleoBusca, pero puede bajar el acuerdo.</li>
+<li><b>Pocas consultas y evaluadores:</b> TREC usa 50 temas; aquí hay 16, y 4 de ellas con un solo evaluador. Con tan
+pocas, la varianza es alta, y por eso se informa el valor p.</li>
+<li><b>Evaluadores del equipo:</b> los tres evaluadores son los autores del buscador, no paleontólogos ni personas
+del público meta. Conocían el sistema, y el acuerdo fue casi nulo (κ ≈ 0).</li>
+<li><b>Regla de empate:</b> con dos evaluadores en desacuerdo, el juicio final depende de la regla. Los valores
+absolutos cambian mucho (tablas 9 y 11); el orden de los perfiles, no.</li>
+<li><b>Sin búsquedas normales ni clics:</b> las sesiones solo usaron el modo de evaluación (sección 6.2).</li>
 <li><b>Juicios binarios:</b> no distinguen una página excelente de una apenas útil.</li>
 </ul>
 
 <!-- ======================================================= 7 -->
 <h1 id="s7">7. Conclusiones</h1>
-
-<div class="nota"><p><b>Pendiente:</b> las conclusiones 15 a 20 dependen de los resultados de la evaluación;
-completar con los números de la sección 6. La primera pregunta del enunciado («¿se cumplió la necesidad de
-información inicial?») se responde en la 15.</p></div>
 
 <ol class="conclusiones">
 <li>Normalizar la consulta con el mismo perfil del índice es obligatorio: si no, sus términos no coinciden con el
@@ -595,15 +685,27 @@ Un puntaje de calidad estático lo corrige sin tocar el índice.</li>
 fueron las que peor rindieron en las pruebas manuales: los términos que sobreviven a la normalización son muy comunes.</li>
 <li>La calidad de los resultados depende de la extracción del proyecto 1: hay títulos que son URL (PDF sin título) y
 palabras pegadas («ofTyrannosaurus»).</li>
-<li>Juzgar los tres perfiles juntos con <i>pooling</i> redujo el trabajo de los evaluadores: entre 13 y 19 páginas por
-consulta en vez de 30, porque los perfiles coinciden en buena parte de sus primeros resultados.</li>
-<li><i>[¿Se cumplió la necesidad de información? Responder con P@10 y MRR de P2: cuántas consultas tienen una respuesta
-útil en la primera página.]</i></li>
-<li><i>[Qué perfil ganó en MAP y nDCG@10, y si la diferencia es significativa.]</i></li>
-<li><i>[Comparar P1 contra P2: qué aportó el stemming según los juicios.]</i></li>
-<li><i>[Qué aportó P3 (tesauro, lemas, binomiales) frente a P2 con expansión.]</i></li>
-<li><i>[Las consultas con peor AP y su causa.]</i></li>
-<li><i>[El acuerdo entre evaluadores (kappa) y qué dice de las necesidades escritas.]</i></li>
+<li>Juzgar los tres perfiles juntos con <i>pooling</i> redujo el trabajo de los evaluadores: entre 10 y 24 páginas por
+consulta (16 en promedio) en vez de 30, porque los perfiles coinciden en buena parte de sus primeros resultados.</li>
+<li>La necesidad de información inicial se cumplió: con P2, las 16 consultas tienen resultados relevantes en la primera
+página (P@10 de 0,80 o más) y en 10 de ellas el primer resultado ya es relevante. Con la regla estricta (empate = no
+relevante) todas siguen teniendo al menos un relevante entre los diez primeros.</li>
+<li>P2 (stemming) fue el mejor perfil en MAP (0,781), P@10 (0,919) y nDCG@10 (0,889), y P3 quedó casi empatado. Con la
+regla de la sección 5.2 ninguna diferencia es significativa; con la regla estricta, P2 supera a P1 en MAP con
+p = 0,018. El orden P2 &gt; P3 &gt; P1 se mantiene con las dos reglas.</li>
+<li>El stemming ayudó sobre todo en las consultas en lenguaje natural: une <code>fossils</code>/<code>fossil</code>,
+<code>form</code>/<code>formed</code> y <code>extinction</code>/<code>extinct</code>, y quita palabras vacías que P1 conserva
+(<code>how</code>, <code>do</code>, <code>did</code>). En <code>how do fossils form</code> el AP pasó de 0,15 a 0,53.</li>
+<li>P3 (tesauro, lemas y binomiales) no mejoró a P2 en promedio (MAP 0,780 contra 0,781). Su lematización ayuda en unas
+consultas (<code>why did the dinosaurs go extinct</code>) y perjudica en otras: <code>largest</code> → <code>large</code>
+vuelve común un término que era específico. Sí tiene el mejor MRR (0,896): su primer resultado falla menos que el de P2.</li>
+<li>Las consultas más difíciles fueron las que dependen de palabras comunes (<code>how do fossils form</code>,
+<code>what caused the extinction of the dinosaurs</code>, <code>largest sauropod</code>). Las que tienen un nombre propio o un
+término raro (<code>Mary Anning</code>, <code>Velociraptor</code>) superan 0,9 de AP con cualquier perfil.</li>
+<li>El acuerdo entre evaluadores fue casi nulo (κ ≈ −0,03) porque cada uno usó un criterio distinto: uno marcó relevante
+el 46 % de las páginas y otro el 98 %. Las necesidades escritas no bastaron. Para otra evaluación conviene una sesión
+de calibración con ejemplos juzgados en conjunto antes de empezar, y evaluadores externos al equipo. Aun así, como
+encontró Voorhees (2000), el orden de los perfiles no cambió con la regla de empate.</li>
 </ol>
 
 <!-- ======================================================= BIBLIO -->
@@ -629,11 +731,11 @@ consulta en vez de 30, porque los perfiles coinciden en buena parte de sus prime
 <!-- ======================================================= ANEXO -->
 <h1 id="s9">Anexo: El equipo</h1>
 <div class="figura foto"><img src="img/equipo_jurasico.png" alt="Foto del equipo en versión jurásica, con placas de estegosaurio en la cabeza"></div>
-<p class="leyenda">Figura 8. El equipo de PaleoBusca en su versión jurásica: Luis Diego, Diego y Marlon, con placas de estegosaurio.</p>
+<p class="leyenda">Figura 10. El equipo de PaleoBusca en su versión jurásica: Luis Diego, Diego y Marlon, con placas de estegosaurio.</p>
 
 <h2>Meme</h2>
 <div class="figura foto"><img src="img/meme1.png" alt="Meme: un T. rex quiere marcar Relevante pero no alcanza el botón"></div>
-<p class="leyenda">Figura 9. El profesor lo advirtió: conseguir evaluadores es lo más difícil.</p>
+<p class="leyenda">Figura 11. El profesor lo advirtió: conseguir evaluadores es lo más difícil.</p>
 
 </body>
 </html>
