@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PaleoBusca — Proyecto 3: Búsqueda y evaluación</title>
+<!--
+  Borrador del documento del proyecto 3, con el mismo formato que el del proyecto 2.
+  Pendiente (Marlon):
+    - Capturas: cada recuadro amarillo "Captura" dice qué tomar y con qué nombre guardarla en img/.
+      Al tenerla, reemplazar el recuadro por el <div class="figura foto"> que está comentado debajo.
+    - Sección 6 (estadísticas de uso) y las conclusiones 15 a 20: con los números de
+      `python herramientas/exportar_informe.py` (exportes/informe.md) después de las sesiones.
+    - Números de página del índice, foto del equipo y memes (anexo).
+-->
+<style>
+  @page { size: letter; margin: 2.2cm 2.3cm 2.2cm 2.3cm;
+    @bottom-center { content: counter(page); font-family: Calibri, Arial, sans-serif; font-size: 9pt; color: #666; } }
+  @page :first { @bottom-center { content: none; } }
+  :root { --tinta: #1f1f1f; --tenue: #5c5c5c; --linea: #c9c9c9; --fondo: #f4f5f7; --acento: #1b3a6b; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.42; color: var(--tinta); background: #fff; margin: 0; }
+  h1, h2, h3 { font-family: Calibri, "Segoe UI", Arial, sans-serif; color: var(--acento); line-height: 1.2; break-after: avoid; }
+  h1 { font-size: 19pt; margin: 0 0 10pt; padding-bottom: 4pt; border-bottom: 1.5pt solid var(--acento); break-before: page; }
+  h2 { font-size: 13.5pt; margin: 16pt 0 6pt; }
+  h3 { font-size: 11.5pt; margin: 12pt 0 4pt; color: #2b2b2b; }
+  p { margin: 0 0 7pt; text-align: left; }
+  ul, ol { margin: 0 0 7pt; padding-left: 18pt; }
+  li { margin-bottom: 2.5pt; }
+  code, pre, .mono { font-family: Consolas, "Cascadia Mono", monospace; }
+  code { font-size: 9pt; background: var(--fondo); padding: 0 2pt; border-radius: 2pt; }
+  pre { font-size: 8.2pt; line-height: 1.32; background: var(--fondo); border-left: 2.5pt solid var(--acento); padding: 6pt 8pt; margin: 4pt 0 9pt; white-space: pre-wrap; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; font-size: 9.2pt; break-inside: auto; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th { text-align: left; background: #e7ebf2; color: #1a2a44; font-weight: 600; padding: 3.5pt 5pt; border-bottom: 1pt solid #9aa7bd; }
+  td { padding: 3pt 5pt; border-bottom: 0.5pt solid var(--linea); vertical-align: top; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tabla-chica { font-size: 8.6pt; }
+  .leyenda { font-size: 8.8pt; color: var(--tenue); margin: -6pt 0 10pt; text-align: left; }
+  .figura { margin: 6pt 0 4pt; break-inside: avoid; }
+  .figura.foto img { display: block; width: 88%; margin: 10pt auto 0; }
+  .figura svg { width: 100%; height: auto; display: block; }
+  .nota { background: #fbf6e8; border-left: 2.5pt solid #c99a1e; padding: 5pt 8pt; margin: 4pt 0 10pt; font-size: 9.6pt; break-inside: avoid; }
+  .nota p:last-child { margin-bottom: 0; }
+  .clave { background: #eef4ec; border-left: 2.5pt solid #3f7d3a; padding: 5pt 8pt; margin: 4pt 0 10pt; font-size: 9.6pt; break-inside: avoid; }
+  .junto { break-inside: avoid; }
+
+  /* Portada */
+  .portada { height: 23.2cm; display: flex; flex-direction: column; align-items: center; text-align: center; font-family: "Times New Roman", Times, serif; }
+  .portada img { width: 6.4cm; margin-top: 0.6cm; }
+  .portada .inst { font-size: 13pt; line-height: 1.9; margin-top: 1.1cm; }
+  .portada .titulo { margin-top: 2.6cm; }
+  .portada .titulo .nombre { font-size: 26pt; font-weight: bold; color: var(--acento); letter-spacing: 0.5pt; }
+  .portada .titulo .sub { font-size: 16pt; margin-top: 6pt; }
+  .portada .titulo .desc { font-size: 11.5pt; color: var(--tenue); margin-top: 8pt; font-style: italic; }
+  .portada .bloque { font-size: 13pt; line-height: 1.75; margin-top: 1.5cm; }
+  .portada .bloque b { font-weight: normal; text-decoration: underline; }
+  .portada .fecha { margin-top: auto; font-size: 13pt; line-height: 1.7; }
+
+  /* Índice */
+  .toc { break-before: page; }
+  .toc h1 { break-before: avoid; }
+  .toc ol { list-style: none; padding: 0; margin: 0; }
+  .toc li { display: flex; align-items: baseline; margin: 0 0 2.2pt; font-size: 10.3pt; }
+  .toc li.sub { padding-left: 16pt; font-size: 9.8pt; color: #333; }
+  .toc li.cap { font-weight: 600; margin-top: 5.5pt; }
+  .toc .relleno { flex: 1; border-bottom: 0.8pt dotted #999; margin: 0 4pt; transform: translateY(-2.5pt); }
+  .toc .pag { font-variant-numeric: tabular-nums; min-width: 14pt; text-align: right; }
+
+  /* Conclusiones numeradas */
+  ol.conclusiones li { margin-bottom: 4pt; }
+</style>
+</head>
+<body>
+
+<!-- ======================================================= PORTADA -->
+<section class="portada">
+  <img src="img/logo_tec.png" alt="Tecnológico de Costa Rica">
+  <div class="inst">
+    Instituto Tecnológico de Costa Rica<br>
+    Escuela de Computación<br>
+    Recuperación de Información Textual
+  </div>
+  <div class="titulo">
+    <div class="nombre">PaleoBusca</div>
+    <div class="sub">Proyecto 3: Búsqueda y evaluación</div>
+    <div class="desc">Aplicación web de búsqueda, juicios de relevancia y métricas sobre la colección de dinosaurios y paleontología</div>
+  </div>
+  <div class="bloque">
+    <b>Profesor:</b><br>Aurelio Sanabria
+  </div>
+  <div class="bloque">
+    <b>Estudiantes:</b><br>
+    Luis Diego Delgado Muñoz<br>
+    Diego Alonso Mora Montes<br>
+    Marlon Iván Badilla Mora
+  </div>
+  <div class="fecha">II Semestre 2026<br>8 de diciembre de 2026</div>
+</section>
+
+<!-- ======================================================= ÍNDICE -->
+<!-- Los números de página se completan al exportar a PDF. -->
+<section class="toc">
+<h1>Contenido</h1>
+<ol>
+<li class="cap"><span>1. Introducción</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>1.1 Necesidad de información</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>1.2 La colección y el índice base</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>1.3 Arquitectura</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="cap"><span>2. Interfaz de búsqueda y resultados</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>2.1 Cómo se busca</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>2.2 La página de resultados</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>2.3 Búsqueda avanzada</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>2.4 Registro de uso</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="cap"><span>3. Desarrollo adicional</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>3.1 Expansión de la consulta con un tesauro</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>3.2 «¿Quisiste decir…?»</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>3.3 Bajar las páginas de Wikipedia que no son artículos</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="cap"><span>4. Interfaz de evaluación</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>4.1 Qué se evalúa</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>4.2 El modo de evaluación</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>4.3 Consultas de prueba</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>4.4 Información guardada</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="cap"><span>5. Interfaz de métricas</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>5.1 Métricas elegidas</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>5.2 De varios juicios a uno</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="sub"><span>5.3 Gráficos, significancia y exportación</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="cap"><span>6. Estadísticas de uso</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="cap"><span>7. Conclusiones</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="cap"><span>Bibliografía</span><span class="relleno"></span><span class="pag"></span></li>
+<li class="cap"><span>Anexo: El equipo</span><span class="relleno"></span><span class="pag"></span></li>
+</ol>
+</section>
+
+<!-- ======================================================= 1 -->
+<h1 id="s1">1. Introducción</h1>
+
+<p>PaleoBusca es un buscador sobre dinosaurios y paleontología para estudiantes de 12 a 25 años. En el
+proyecto 1 un arañador recolectó la colección y en el proyecto 2 se construyó el índice invertido. En este
+proyecto se arma la <b>aplicación web</b> que usa ese índice. Tiene tres partes, como pide el enunciado:</p>
+<ol>
+<li>una <b>interfaz de búsqueda y resultados</b> que lleva a las páginas originales, no a los archivos de texto;</li>
+<li>un <b>modo de evaluación</b>, separado de la búsqueda, donde las personas marcan qué resultados son relevantes;</li>
+<li>una <b>página de métricas</b>, con números y gráficos, calculadas a partir de esos juicios.</li>
+</ol>
+<p>La aplicación es un programa aparte de la araña y del indexador: solo lee lo que ellos produjeron.</p>
+
+<h2 id="s1-1">1.1 Necesidad de información</h2>
+
+<p>Es la misma del proyecto 1. El tema son los dinosaurios no avianos y la paleontología que los estudia,
+incluidos el origen de las aves, la geología histórica y la evolución. El público son estudiantes de
+colegio y de los primeros años de universidad, docentes y aficionados, con un inglés de lectura medio.
+Las consultas son sobre todo <b>informativas</b> (factuales, explicativas, comparativas o por característica),
+con pocas navegacionales (Broder, 2002). Las consultas de prueba de la sección 4.3 cubren esos tipos.</p>
+
+<h2 id="s1-2">1.2 La colección y el índice base</h2>
+
+<table class="junto">
+<thead><tr><th>Característica</th><th>Valor</th></tr></thead>
+<tbody>
+<tr><td>Colección</td><td><b>55 911 documentos</b> en inglés, 0,677 GB de texto, 97,7 millones de palabras, 350 dominios</td></tr>
+<tr><td>Origen</td><td>Arañador del proyecto 1: <code>datos/arana.db</code> y un <code>.txt</code> por documento</td></tr>
+<tr><td>Índice</td><td>Índice manual del proyecto 2 (<code>.idx</code>, byte variable), en los tres perfiles: P1 base, P2 stemming y P3 completo</td></tr>
+<tr><td>Índice base</td><td><b>P2 (stemming)</b>, con P1 y P3 seleccionables en la búsqueda avanzada</td></tr>
+<tr><td>Modelo</td><td>Vectorial con similitud del coseno; tf = 1 + log₂ f, idf = log₂(N/df)</td></tr>
+</tbody>
+</table>
+<p class="leyenda">Tabla 1. La colección y el índice que usa la aplicación.</p>
+
+<p><b>Por qué P2.</b> El stemming junta las variantes morfológicas (<code>feathers</code> → <code>feather</code>,
+<code>lived</code> → <code>live</code>) sin las reglas manuales de P3 (Manning et al., 2008, §2.2.4). Así, P3
+queda como punto de comparación en la evaluación y la expansión con el tesauro (sección 3.1) tiene sentido:
+en P3 el tesauro ya se aplicó al indexar.</p>
+
+<h2 id="s1-3">1.3 Arquitectura</h2>
+
+<p>La aplicación está hecha en Python con Flask. Cada parte es un <i>blueprint</i> aparte, y las tres usan
+el mismo buscador. Del proyecto 2 se copiaron sin cambios el lector del índice y el normalizador
+(<code>paleonorm</code>), así que la consulta se normaliza exactamente igual que los documentos.</p>
+
+<div class="figura"><svg viewBox="0 0 640 330" xmlns="http://www.w3.org/2000/svg" role="img"><defs><marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5c5c5c"/></marker></defs>
+<g font-family="Calibri, 'Segoe UI', Arial, sans-serif" text-anchor="middle">
+<rect x="250" y="6" width="140" height="36" rx="6" fill="#f4f5f7" stroke="#8a8a8a"/><text x="320" y="29" font-size="11" font-weight="600" fill="#1f1f1f">Navegador</text>
+<rect x="30" y="72" width="170" height="44" rx="6" fill="#eef2f8" stroke="#1b3a6b"/><text x="115" y="91" font-size="11" font-weight="600" fill="#1f1f1f">Búsqueda</text><text x="115" y="106" font-size="9" fill="#5c5c5c">/ y /buscar</text>
+<rect x="235" y="72" width="170" height="44" rx="6" fill="#eef2f8" stroke="#1b3a6b"/><text x="320" y="91" font-size="11" font-weight="600" fill="#1f1f1f">Evaluación</text><text x="320" y="106" font-size="9" fill="#5c5c5c">/evaluar</text>
+<rect x="440" y="72" width="170" height="44" rx="6" fill="#eef2f8" stroke="#1b3a6b"/><text x="525" y="91" font-size="11" font-weight="600" fill="#1f1f1f">Métricas</text><text x="525" y="106" font-size="9" fill="#5c5c5c">/metricas</text>
+<rect x="130" y="150" width="380" height="70" rx="8" fill="#eef4ec" stroke="#3f7d3a" stroke-dasharray="4 3"/><text x="320" y="168" font-size="11" font-weight="600" fill="#2f5f2b">Buscador (buscador.py)</text><text x="320" y="185" font-size="9.5" fill="#1f1f1f">normalizar con paleonorm · expandir con el tesauro · coseno</text><text x="320" y="200" font-size="9.5" fill="#1f1f1f">filtros avanzados · bajar no-artículos · «¿Quisiste decir…?»</text><text x="320" y="213" font-size="9" fill="#5c5c5c">fragmentos.py: fragmento con los términos resaltados</text>
+<rect x="20" y="258" width="180" height="50" rx="6" fill="#e8f1fc" stroke="#257de0"/><text x="110" y="278" font-size="11" font-weight="600" fill="#1f1f1f">Índices .idx (proyecto 2)</text><text x="110" y="294" font-size="9" fill="#5c5c5c">P1 · P2 · P3, leídos con mmap</text>
+<rect x="230" y="258" width="180" height="50" rx="6" fill="#e8f1fc" stroke="#257de0"/><text x="320" y="278" font-size="11" font-weight="600" fill="#1f1f1f">Colección (proyecto 1)</text><text x="320" y="294" font-size="9" fill="#5c5c5c">arana.db + .txt, solo lectura</text>
+<rect x="440" y="258" width="180" height="50" rx="6" fill="#fdeee6" stroke="#f47230"/><text x="530" y="278" font-size="11" font-weight="600" fill="#1f1f1f">Base propia</text><text x="530" y="294" font-size="9" fill="#5c5c5c">paleobusca.db: búsquedas, clics, juicios</text>
+</g>
+<line x1="300" y1="42" x2="130" y2="70" stroke="#5c5c5c" stroke-width="1.2" marker-end="url(#punta)"/><line x1="320" y1="42" x2="320" y2="70" stroke="#5c5c5c" stroke-width="1.2" marker-end="url(#punta)"/><line x1="340" y1="42" x2="510" y2="70" stroke="#5c5c5c" stroke-width="1.2" marker-end="url(#punta)"/>
+<line x1="115" y1="116" x2="220" y2="148" stroke="#5c5c5c" stroke-width="1.2" marker-end="url(#punta)"/><line x1="320" y1="116" x2="320" y2="148" stroke="#5c5c5c" stroke-width="1.2" marker-end="url(#punta)"/>
+<line x1="220" y1="220" x2="120" y2="256" stroke="#5c5c5c" stroke-width="1.2" marker-end="url(#punta)"/><line x1="320" y1="220" x2="320" y2="256" stroke="#5c5c5c" stroke-width="1.2" marker-end="url(#punta)"/>
+<line x1="610" y1="94" x2="625" y2="94" stroke="#c46a2e" stroke-width="1" stroke-dasharray="3 3"/><line x1="625" y1="94" x2="625" y2="232" stroke="#c46a2e" stroke-width="1" stroke-dasharray="3 3"/><line x1="625" y1="232" x2="560" y2="256" stroke="#c46a2e" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#punta)"/><line x1="480" y1="220" x2="510" y2="256" stroke="#c46a2e" stroke-width="1" stroke-dasharray="3 3" marker-end="url(#punta)"/>
+</svg></div>
+<p class="leyenda">Figura 1. Arquitectura. Las tres interfaces usan el mismo buscador; las líneas punteadas van a la base propia: el buscador guarda las búsquedas, los clics y los juicios, y la página de métricas los lee.</p>
+
+<!-- ======================================================= 2 -->
+<h1 id="s2">2. Interfaz de búsqueda y resultados</h1>
+
+<h2 id="s2-1">2.1 Cómo se busca</h2>
+
+<p>Una consulta pasa por estos pasos:</p>
+<pre>texto de la persona
+  → normalización con el perfil del índice (paleonorm)
+  → expansión con el tesauro (desarrollo adicional, 3.1)
+  → similitud del coseno contra el índice .idx
+  → filtros de la búsqueda avanzada
+  → bajar las páginas de Wikipedia que no son artículos (3.3)
+  → página de resultados, con «¿Quisiste decir…?» si hace falta (3.2)</pre>
+
+<table class="tabla-chica">
+<thead><tr><th style="width:30%">Decisión</th><th style="width:48%">Por qué</th><th style="width:22%">Fuente</th></tr></thead>
+<tbody>
+<tr><td>Normalizar la consulta con el mismo perfil del índice</td><td>Si no, los términos de la consulta no coinciden con el vocabulario.</td><td>Manning et al. (2008), §2.2</td></tr>
+<tr><td>Coseno con tf = 1 + log₂ f e idf = log₂(N/df)</td><td>Es el modelo del índice del proyecto 2: las normas de los documentos ya vienen guardadas y no hay que leer la colección para consultar.</td><td>Manning et al. (2008), §6.3–6.4</td></tr>
+<tr><td>Términos obligatorios y excluidos como intersección y resta de listas de postings</td><td>La búsqueda avanzada se resuelve con el mismo índice, sin otra estructura.</td><td>Manning et al. (2008), §1.3</td></tr>
+<tr><td>Fragmento: la ventana de 32 palabras con más términos distintos de la consulta</td><td>Un resumen dinámico muestra por qué el documento coincide.</td><td>Manning et al. (2008), §8.7</td></tr>
+<tr><td>Resaltar normalizando cada palabra con el perfil</td><td>Resalta también las formas flexionadas: con P2, <code>lived</code> se resalta por <code>live</code>.</td><td>Manning et al. (2008), §2.2.4</td></tr>
+<tr><td>Registrar búsquedas y clics</td><td>Datos para las estadísticas de uso. Los clics son una señal implícita de relevancia.</td><td>Joachims (2002)</td></tr>
+</tbody>
+</table>
+<p class="leyenda">Tabla 2. Decisiones de la búsqueda.</p>
+
+<h2 id="s2-2">2.2 La página de resultados</h2>
+
+<div class="nota"><p><b>Captura:</b> resultados de <code>when did Stegosaurus live</code> (guardar como <code>img/resultados.png</code>).</p></div>
+<!-- <div class="figura foto"><img src="img/resultados.png" alt="Página de resultados"></div>
+<p class="leyenda">Figura 2. Resultados de «when did Stegosaurus live» con el índice P2.</p> -->
+
+<ul>
+<li><b>Total de resultados y tiempo</b> de la consulta.</li>
+<li><b>Fichas de términos:</b> los términos ya normalizados, con su df. La persona ve qué se buscó en realidad.
+Con P2, <code>when did Stegosaurus live</code> queda en <code>stegosaurus</code> y <code>live</code>.</li>
+<li><b>Título, dirección y fragmento</b> de cada resultado. El enlace abre la <b>página original</b>, no la copia en <code>.txt</code>.</li>
+<li><b>Fragmento dinámico</b> con los términos de la consulta resaltados.</li>
+<li><b>Paginación</b> y elección de 10, 20 o 50 resultados por página.</li>
+<li><b>Títulos limpios:</b> unos 24 títulos de la colección traían etiquetas HTML (<code>&lt;i&gt;</code>) o entidades
+(<code>&amp;amp;</code>, a veces escapadas dos o tres veces). Se limpian al mostrarlos.</li>
+</ul>
+
+<h2 id="s2-3">2.3 Búsqueda avanzada</h2>
+
+<div class="nota"><p><b>Captura:</b> el panel de búsqueda avanzada abierto (guardar como <code>img/avanzada.png</code>).</p></div>
+<!-- <div class="figura foto"><img src="img/avanzada.png" alt="Búsqueda avanzada"></div>
+<p class="leyenda">Figura 3. Búsqueda avanzada.</p> -->
+
+<ul>
+<li><b>Términos obligatorios y excluidos.</b></li>
+<li><b>Filtro por sitio</b>: la lista muestra los dominios con cuántas páginas aporta cada uno (por ejemplo, <code>nhm.ac.uk (1 271)</code>).</li>
+<li><b>Filtro por tipo de página:</b> estable o noticia.</li>
+<li><b>Elección del índice:</b> P1, P2 o P3. Sirve para comparar los perfiles del proyecto 2 con la misma consulta.</li>
+</ul>
+
+<h2 id="s2-4">2.4 Registro de uso</h2>
+
+<p>Cada búsqueda guarda el texto, el perfil, los filtros (incluida la expansión usada), el total de resultados,
+el tiempo y el modo (búsqueda normal o evaluación). Cada clic en un resultado guarda el documento y la posición.
+Las búsquedas del modo de evaluación se marcan aparte para no mezclarlas con el uso real.</p>
+
+<!-- ======================================================= 3 -->
+<h1 id="s3">3. Desarrollo adicional</h1>
+
+<p>Se hicieron tres mejoras. Las tres atacan problemas que aparecieron al probar las consultas de prueba.</p>
+
+<h2 id="s3-1">3.1 Expansión de la consulta con un tesauro</h2>
+
+<p><b>Problema.</b> En P2, <code>palaeontology</code> (británico) y <code>paleontology</code> (estadounidense) son
+términos distintos: quien escribe una forma no encuentra las páginas que usan la otra. Lo mismo pasa con los
+nombres populares: <code>duck-billed dinosaur</code> no encuentra las páginas que solo dicen <code>hadrosaur</code>.</p>
+
+<p><b>Solución.</b> La consulta se amplía con sinónimos y variantes antes de buscar, sin reindexar (Manning
+et al., 2008, §9.2.2). Hay dos fuentes:</p>
+<ol>
+<li><b><code>tesauro.txt</code> del proyecto 2:</b> variantes de ortografía y formas coloquiales. Se aplica <b>en un
+solo sentido</b>, de la variante a la forma canónica: <code>palaeontology</code> agrega <code>paleontology</code>,
+pero <code>dinosaur</code> no agrega <code>dino</code>.</li>
+<li><b><code>expansion.txt</code> (nuevo):</b> 20 grupos de sinónimos del dominio, en los dos sentidos, como
+<code>hadrosaur</code> = <code>duck-billed dinosaur</code>, <code>pterosaur</code> = <code>pterodactyl</code> y
+<code>sauropod</code> = <code>long-necked dinosaur</code>. <b>Cada grupo cita una página de la propia colección</b>
+que usa las dos formas como equivalentes, casi todas del Natural History Museum de Londres y de UCMP Berkeley.</li>
+</ol>
+
+<p><b>Para que la expansión no estorbe:</b></p>
+<ul>
+<li>Los términos agregados pesan <b>0,5</b>: los que escribió la persona siempre pesan más.</li>
+<li>Solo se agrega un término si está en <b>menos del 25 % de la colección</b>. Un término muy común casi no
+distingue documentos (idf bajo; Manning et al., 2008, §6.2.1) y solo infla el total.</li>
+<li>Una expresión de varias palabras solo dispara la expansión si aparece seguida en la consulta.</li>
+</ul>
+
+<div class="nota"><p><b>Captura:</b> la línea «También buscamos» con <code>palaeontology of teeth</code> (guardar como <code>img/expansion.png</code>).</p></div>
+<!-- <div class="figura foto"><img src="img/expansion.png" alt="Línea También buscamos"></div>
+<p class="leyenda">Figura 4. Términos agregados por la expansión, con el sinónimo que los disparó y su df.</p> -->
+
+<p>La interfaz muestra los términos agregados en la línea <b>«También buscamos»</b>, con el sinónimo que los
+disparó y su df. Un enlace permite repetir la búsqueda <b>sin sinónimos</b>.</p>
+
+<table class="junto">
+<thead><tr><th>Consulta</th><th>Sin expansión</th><th>Con expansión</th></tr></thead>
+<tbody>
+<tr><td><code>palaeontology of teeth</code></td><td>14 895 resultados</td><td>22 596 resultados</td></tr>
+<tr><td><code>duck-billed dinosaurs</code></td><td>1.º: una página sobre el ave <i>Presbyornis</i></td><td>Suben las páginas de hadrosaurios</td></tr>
+<tr><td><code>raptor claws</code></td><td>Aparecen páginas de los Toronto Raptors (baloncesto)</td><td>Las desplazan las de dromeosaurios</td></tr>
+</tbody>
+</table>
+<p class="leyenda">Tabla 3. Efecto de la expansión en tres consultas (índice P2).</p>
+
+<div class="clave"><p><b>Lo que no funcionó al principio.</b> La primera versión aplicaba el tesauro en los dos
+sentidos. Agregar <code>dino</code> a toda consulta con <code>dinosaur</code> cambiaba 9 de los 10 primeros
+resultados, casi siempre para peor. Por eso el tesauro va en un solo sentido y existe el límite de df.</p></div>
+
+<h2 id="s3-2">3.2 «¿Quisiste decir…?»</h2>
+
+<p><b>Problema.</b> Un error de tipeo deja la consulta casi sin resultados: <code>velociraptr</code> aparece en una
+sola página de toda la colección.</p>
+
+<p><b>Solución.</b> Corrección ortográfica de palabras aisladas (Manning et al., 2008, §3.3.2–3.3.4):</p>
+<ol>
+<li><b>Diccionario:</b> el vocabulario de <b>P1</b>, aunque se busque en P2. P1 no recorta raíces, así que lo que
+se sugiere es una palabra real. Solo se usan palabras alfabéticas que aparecen en al menos 3 páginas
+(226 507 palabras): los errores de la propia colección no sirven de diccionario.</li>
+<li><b>Candidatos con un índice de bigramas</b> y coeficiente de Jaccard ≥ 0,3. Evita calcular la distancia contra
+todo el diccionario: cada palabra se corrige en unos <b>26 ms</b>.</li>
+<li><b>Distancia de edición de Damerau</b> (1964): el intercambio de dos letras vecinas (<code>dinosuar</code>) cuenta
+como un solo error. Se acepta hasta 1 error en palabras de hasta 4 letras y hasta 2 en las demás.</li>
+<li><b>Gana la menor distancia</b> y, si empatan, la palabra más frecuente (mayor df).</li>
+</ol>
+<p><b>Para no corregir lo que está bien:</b> una palabra que está en 50 páginas o más no se toca, y el candidato
+tiene que ser al menos 10 veces más común que la palabra escrita. La corrección <b>no reemplaza la consulta</b>:
+aparece como enlace y la persona decide.</p>
+
+<div class="nota"><p><b>Captura:</b> <code>velociraptr feathers</code> con «¿Quisiste decir: velociraptor feathers?» (guardar como <code>img/sugerencia.png</code>).</p></div>
+<!-- <div class="figura foto"><img src="img/sugerencia.png" alt="¿Quisiste decir?"></div>
+<p class="leyenda">Figura 5. Sugerencia de corrección.</p> -->
+
+<p><b>Resultados medidos:</b> corrigió bien <b>23 de 25</b> errores de prueba (<code>velociraptr</code>,
+<code>tyranosaurus</code>, <code>stegasaurus</code>, <code>paleontolgy</code>, <code>cretacious</code>…). No se equivocó con
+ninguna de 20 palabras correctas y no apareció en ninguna de las 12 consultas de prueba. Los dos fallos:</p>
+<ul>
+<li><code>ankylosarus</code> sugiere <code>ankylosaurs</code> y no <code>ankylosaurus</code>: las dos quedan a la misma distancia y el plural es más común.</li>
+<li><code>fosil</code> no se corrige, porque está en 96 páginas (seguramente páginas en español).</li>
+</ul>
+
+<h2 id="s3-3">3.3 Bajar las páginas de Wikipedia que no son artículos</h2>
+
+<p><b>Problema.</b> Las páginas «Category:» y las discusiones de Wikipedia («Category talk:», «Wikipedia talk:»…)
+son listas de nombres con muchos términos del tema. El coseno las pone arriba aunque no responden ninguna
+necesidad. Hay <b>2 288</b> en la colección.</p>
+
+<p><b>Solución.</b> Un <b>puntaje de calidad estático</b>, que no depende de la consulta (Manning et al., 2008, §7.1.4):
+esas páginas rankean con su coseno × 0,5. No se ocultan, solo bajan.</p>
+
+<p><b>Resultado.</b> En 16 consultas de prueba había <b>19</b> de esas páginas entre los 10 primeros (2 en el primer
+lugar). Con el factor 0,5 quedan <b>0</b>. Con 0,25 el resultado es el mismo, así que se dejó el cambio más
+pequeño que ya las quita. El caso más claro era <code>palaeontology of teeth</code>, con 9 de 10 páginas «Category:».</p>
+
+<!-- ======================================================= 4 -->
+<h1 id="s4">4. Interfaz de evaluación</h1>
+
+<h2 id="s4-1">4.1 Qué se evalúa</h2>
+
+<p>Se evalúa la <b>efectividad</b>: si los documentos que devuelve PaleoBusca sirven para la necesidad de
+información. Se sigue el método de colección de prueba de Cranfield que usa TREC (Voorhees y Harman, 2005;
+Manning et al., 2008, §8.1), con tres partes:</p>
+<ol>
+<li>una colección de documentos: la del proyecto 1, indexada en el proyecto 2;</li>
+<li>un conjunto de <b>necesidades de información</b>, cada una con una consulta (sección 4.3);</li>
+<li><b>juicios de relevancia</b> binarios (relevante o no relevante) que dan personas reales en el modo de evaluación.</li>
+</ol>
+<p>La relevancia se juzga contra la necesidad, no contra las palabras de la consulta: una página que contiene
+<code>stegosaurus</code> pero no dice cuándo vivió no es relevante para <i>¿cuándo vivió el Stegosaurus?</i>
+Por eso la página de juicios muestra la necesidad completa arriba de los resultados.</p>
+
+<h2 id="s4-2">4.2 El modo de evaluación</h2>
+
+<p>Es una ruta propia (<code>/evaluar</code>), separada de la búsqueda, como pide el enunciado. La persona escribe
+su nombre o un alias, elige una consulta de prueba y marca cada resultado como <i>Relevante</i> o <i>No
+relevante</i>. Puede abrir la página original en otra pestaña, y ve el mismo fragmento resaltado de la búsqueda.
+Puede volver a una consulta y cambiar un juicio: se guarda el último. «Guardar y seguir» lleva a la siguiente
+consulta que esa persona no ha juzgado.</p>
+
+<div class="nota"><p><b>Captura:</b> la página de juicios de una consulta (guardar como <code>img/evaluacion.png</code>).</p></div>
+<!-- <div class="figura foto"><img src="img/evaluacion.png" alt="Modo de evaluación"></div>
+<p class="leyenda">Figura 6. Modo de evaluación: la necesidad arriba y cada resultado con su juicio.</p> -->
+
+<p>El modo de evaluación no tiene su propio buscador: usa el mismo de la búsqueda, con la expansión, así que se
+evalúa exactamente lo que ve quien busca.</p>
+
+<table class="tabla-chica">
+<thead><tr><th style="width:28%">Decisión</th><th style="width:50%">Por qué</th><th style="width:22%">Fuente</th></tr></thead>
+<tbody>
+<tr><td>Juicios binarios</td><td>Son los que usan TREC y las métricas clásicas (P@k, MAP). Una escala graduada pide más tiempo y da menos acuerdo con evaluadores no expertos.</td><td>Voorhees y Harman (2005); Manning et al. (2008), §8.1</td></tr>
+<tr><td>Se juzgan los primeros 10 de cada perfil</td><td>Es la primera página, lo que una persona revisa de verdad.</td><td>Jansen y Spink (2006)</td></tr>
+<tr><td><i>Pooling</i>: se juntan los primeros 10 de P1, P2 y P3, sin repetir</td><td>Con una sola sesión se juzgan los tres perfiles, y los relevantes que encuentra uno sirven para medir el recall de los otros. Como los perfiles coinciden en buena parte, quedan entre 13 y 19 páginas por consulta, no 30.</td><td>Sparck Jones y van Rijsbergen (1975); Zobel (1998)</td></tr>
+<tr><td>Orden aleatorio fijo, sin puntaje ni perfil</td><td>El evaluador no sabe de qué sistema viene cada resultado ni en qué lugar quedó, lo que evita el sesgo de posición.</td><td>Joachims et al. (2005)</td></tr>
+<tr><td>El mismo orden para todos</td><td>Los juicios de distintas personas son comparables (acuerdo, kappa).</td><td>—</td></tr>
+<tr><td>Se guarda el ranking de cada perfil hasta la posición 100</td><td>Todos juzgan la misma lista aunque cambie el índice o el tesauro, y las métricas saben qué salió aunque nadie lo haya juzgado.</td><td>Voorhees y Harman (2005)</td></tr>
+</tbody>
+</table>
+<p class="leyenda">Tabla 4. Decisiones del modo de evaluación.</p>
+
+<h2 id="s4-3">4.3 Consultas de prueba</h2>
+
+<p>Doce consultas que cubren los tipos de la necesidad de información (Broder, 2002). Cada una trae una
+necesidad escrita para el evaluador, que dice qué sirve y qué no (archivo <code>consultas_prueba.csv</code>).
+El total de resultados es con P2.</p>
+
+<table class="tabla-chica">
+<thead><tr><th class="n">#</th><th>Consulta</th><th>Tipo</th><th>Necesidad (resumen)</th><th class="n">Resultados</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td><code>when did Stegosaurus live</code></td><td>Factual</td><td>Período y edad del <i>Stegosaurus</i></td><td class="n">18 500</td></tr>
+<tr><td class="n">2</td><td><code>how do fossils form</code></td><td>Explicativa</td><td>El proceso de fosilización, para colegio</td><td class="n">36 262</td></tr>
+<tr><td class="n">3</td><td><code>T. rex vs Spinosaurus size</code></td><td>Comparativa</td><td>Cuál era más grande y con qué medidas</td><td class="n">18 353</td></tr>
+<tr><td class="n">4</td><td><code>why did the dinosaurs go extinct</code></td><td>Explicativa</td><td>Causas de la extinción del final del Cretácico</td><td class="n">29 005</td></tr>
+<tr><td class="n">5</td><td><code>what did Triceratops eat</code></td><td>Factual</td><td>Dieta del <i>Triceratops</i> y cómo se sabe</td><td class="n">4 638</td></tr>
+<tr><td class="n">6</td><td><code>are birds dinosaurs</code></td><td>Explicativa</td><td>Evidencia de que las aves descienden de terópodos</td><td class="n">19 852</td></tr>
+<tr><td class="n">7</td><td><code>Velociraptor feathers</code></td><td>Por característica</td><td>Si tenía plumas y qué lo respalda</td><td class="n">3 275</td></tr>
+<tr><td class="n">8</td><td><code>largest sauropod</code></td><td>Comparativa</td><td>El saurópodo más grande conocido</td><td class="n">10 958</td></tr>
+<tr><td class="n">9</td><td><code>how do scientists date fossils</code></td><td>Explicativa</td><td>Métodos de datación</td><td class="n">37 880</td></tr>
+<tr><td class="n">10</td><td><code>Mary Anning</code></td><td>Biográfica</td><td>Quién fue y qué aportó</td><td class="n">2 671</td></tr>
+<tr><td class="n">11</td><td><code>Burgess Shale</code></td><td>Geología histórica</td><td>Qué es el yacimiento y por qué importa</td><td class="n">6 652</td></tr>
+<tr><td class="n">12</td><td><code>Natural History Museum dinosaur gallery</code></td><td>Navegacional</td><td>La página de la galería del NHM de Londres</td><td class="n">37 867</td></tr>
+</tbody>
+</table>
+<p class="leyenda">Tabla 5. Consultas de prueba.</p>
+
+<h2 id="s4-4">4.4 Información guardada</h2>
+
+<p>Todo queda en la base propia de la aplicación (<code>instancia/paleobusca.db</code>; esquema en
+<code>paleobusca/esquema.sql</code> y acuerdo entre las partes en <code>CONTRATO.md</code>):</p>
+<pre>consultas(id, texto, necesidad, perfil, fecha)
+juicios(id_consulta, id_doc, posicion, relevante, evaluador, fecha)    -- llave (id_consulta, id_doc, evaluador)
+resultados(id_consulta, posicion, id_doc, puntaje, titulo, url, dominio, fragmento)
+busquedas(id, texto, terminos, perfil, filtros, num_resultados, tiempo_ms, modo, fecha)
+clics(id_busqueda, id_doc, posicion, fecha)</pre>
+<p>Hay una fila de <code>consultas</code> por texto y perfil. Cuando alguien juzga un documento del pool, se escribe
+un juicio en cada perfil cuyo ranking contiene ese documento, con la posición que tuvo ahí. Así se calculan las
+métricas de cada perfil por separado con una sola tabla.</p>
+
+<!-- ======================================================= 5 -->
+<h1 id="s5">5. Interfaz de métricas</h1>
+
+<p>La página <code>/metricas</code> calcula todo a partir de los juicios guardados: cada métrica por consulta y el
+promedio por perfil, con números y gráficos. El enunciado pide al menos 3 métricas; se implementaron 6.</p>
+
+<div class="nota"><p><b>Captura:</b> la parte de arriba de <code>/metricas</code> con los resúmenes y la comparación entre perfiles (guardar como <code>img/metricas.png</code>), y uno o dos gráficos (<code>img/grafico_pk.png</code>, <code>img/curva_pr.png</code>).</p></div>
+<!-- <div class="figura foto"><img src="img/metricas.png" alt="Página de métricas"></div>
+<p class="leyenda">Figura 7. Página de métricas.</p> -->
+
+<h2 id="s5-1">5.1 Métricas elegidas</h2>
+
+<p>Notación: <code>rel_i</code> es 1 si el resultado en la posición <i>i</i> es relevante; <i>R</i> es la cantidad de
+relevantes conocidos para la consulta, reunidos de todos los perfiles (pooling). Lo que nadie juzgó cuenta como no
+relevante (convención de TREC).</p>
+
+<table class="tabla-chica">
+<thead><tr><th style="width:14%">Métrica</th><th style="width:30%">Fórmula</th><th style="width:34%">Qué responde</th><th style="width:22%">Fuente</th></tr></thead>
+<tbody>
+<tr><td><b>P@10</b></td><td><code>(Σ<sub>i≤10</sub> rel_i) / 10</code></td><td>¿Cuántos de la primera página sirven?</td><td>Manning et al. (2008), §8.4</td></tr>
+<tr><td><b>AP / MAP</b></td><td><code>AP = (1/R) Σ<sub>i: rel_i=1</sub> P@i</code>; MAP es la media</td><td>¿Quedan arriba los relevantes y se encuentran todos? Es la métrica de referencia de TREC.</td><td>Manning et al. (2008), §8.4</td></tr>
+<tr><td><b>nDCG@10</b></td><td><code>Σ<sub>i≤10</sub> rel_i / log₂(i+1)</code>, entre el del orden ideal</td><td>¿Qué tan bueno es el orden? Un relevante en el 1.º lugar vale más que en el 8.º.</td><td>Järvelin y Kekäläinen (2002)</td></tr>
+<tr><td><b>MRR</b></td><td>media de <code>1 / posición del primer relevante</code></td><td>¿Qué tan pronto aparece la primera respuesta útil?</td><td>Voorhees (1999)</td></tr>
+<tr><td><b>Recall relativo@10</b></td><td><code>(Σ<sub>i≤10</sub> rel_i) / R</code></td><td>¿Qué fracción de lo relevante conocido se encontró?</td><td>Zobel (1998)</td></tr>
+<tr><td>R-precisión</td><td><code>P@R</code></td><td>Complementa a MAP con un solo número.</td><td>Manning et al. (2008), §8.4</td></tr>
+</tbody>
+</table>
+<p class="leyenda">Tabla 6. Métricas de la página <code>/metricas</code>.</p>
+
+<h2 id="s5-2">5.2 De varios juicios a uno</h2>
+
+<ul>
+<li><b>Juicio final por mayoría.</b> Si varias personas juzgaron el mismo documento para la misma consulta, gana la
+mayoría; en empate cuenta como relevante (Alonso y Mizzaro, 2012).</li>
+<li><b>Acuerdo entre evaluadores.</b> Se informa el acuerdo observado y el <b>kappa de Cohen</b> (Cohen, 1960),
+<code>κ = (P(A) − P(E)) / (1 − P(E))</code>, que descuenta el acuerdo por azar. Manning et al. (2008, §8.5) toman
+κ &gt; 0,8 como buen acuerdo y menos de 0,67 como dudoso. En TREC, dos evaluadores coinciden en menos de la mitad
+de los relevantes y aun así el orden de los sistemas casi no cambia (Voorhees, 2000).</li>
+</ul>
+
+<h2 id="s5-3">5.3 Gráficos, significancia y exportación</h2>
+
+<p>Los gráficos usan Chart.js 4.4.1, servido por la propia aplicación para que funcione sin internet:</p>
+<ol>
+<li>barras con P@10, MAP, nDCG@10, MRR y recall relativo de cada perfil;</li>
+<li>P@k para k = 1…10;</li>
+<li>la curva precisión-recall interpolada en 11 puntos (Manning et al., 2008, fig. 8.3);</li>
+<li>AP por consulta y perfil;</li>
+<li>juicios por día.</li>
+</ol>
+<p><b>Comparación justa.</b> Los promedios por perfil se dan también solo con las consultas evaluadas en todos los
+perfiles. Las consultas sin ningún relevante conocido no entran en los promedios, como hace <code>trec_eval</code>.</p>
+<p><b>Significancia.</b> Con pocas consultas, una diferencia de MAP puede ser casualidad. Para cada par de perfiles se
+usa la <b>prueba de aleatorización pareada</b> (Smucker et al., 2007): si los perfiles fueran equivalentes, daría
+igual cuál es cuál en cada consulta, así que se prueban todos los cambios de signo de las diferencias y se cuenta
+cuántas veces sale una diferencia tan grande como la observada. Un valor p menor que 0,05 indica una diferencia real.</p>
+<p><b>Exportación.</b> Todo se descarga en CSV desde la página, o con <code>herramientas/exportar_informe.py</code>, que
+además escribe las tablas de la sección 6.</p>
+
+<!-- ======================================================= 6 -->
+<h1 id="s6">6. Estadísticas de uso</h1>
+
+<div class="nota"><p><b>Pendiente:</b> llenar con los números de <code>exportes/informe.md</code>
+(<code>python herramientas/exportar_informe.py</code>) después de las sesiones con evaluadores, y agregar las
+capturas de los gráficos de <code>/metricas</code>.</p></div>
+
+<h2>6.1 Sesiones de evaluación</h2>
+<table class="junto">
+<thead><tr><th>Dato</th><th class="n">Valor</th></tr></thead>
+<tbody>
+<tr><td>Evaluadores</td><td class="n">—</td></tr>
+<tr><td>Consultas juzgadas</td><td class="n">—</td></tr>
+<tr><td>Juicios</td><td class="n">—</td></tr>
+<tr><td>Juicios «relevante»</td><td class="n">— %</td></tr>
+<tr><td>Acuerdo observado / kappa de Cohen</td><td class="n">— / —</td></tr>
+</tbody>
+</table>
+<p class="leyenda">Tabla 7. Sesiones de evaluación.</p>
+
+<h2>6.2 Uso del buscador</h2>
+<p>Sale del registro de búsquedas y clics (sección 2.4), solo de las búsquedas normales. Es el análisis de
+bitácoras de consultas de Jansen y Spink (2006). La posición de los clics muestra el sesgo hacia los
+primeros resultados (Joachims et al., 2005).</p>
+<table class="junto">
+<thead><tr><th>Dato</th><th class="n">Valor</th></tr></thead>
+<tbody>
+<tr><td>Búsquedas / consultas distintas</td><td class="n">— / —</td></tr>
+<tr><td>Palabras por consulta (promedio)</td><td class="n">—</td></tr>
+<tr><td>Búsquedas sin resultados</td><td class="n">— %</td></tr>
+<tr><td>Con búsqueda avanzada / con sinónimos agregados</td><td class="n">— % / — %</td></tr>
+<tr><td>Búsquedas con algún clic</td><td class="n">— %</td></tr>
+<tr><td>Posición promedio del clic</td><td class="n">—</td></tr>
+<tr><td>Tiempo mediano de una consulta</td><td class="n">— ms</td></tr>
+</tbody>
+</table>
+<p class="leyenda">Tabla 8. Uso del buscador. Agregar debajo las consultas más frecuentes y los clics por posición.</p>
+
+<h2>6.3 Resultados por perfil</h2>
+<table>
+<thead><tr><th>Perfil</th><th class="n">P@10</th><th class="n">MAP</th><th class="n">nDCG@10</th><th class="n">MRR</th><th class="n">Recall rel.@10</th></tr></thead>
+<tbody>
+<tr><td>P1 · base</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+<tr><td>P2 · stemming</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+<tr><td>P3 · completo</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">—</td></tr>
+</tbody>
+</table>
+<p class="leyenda">Tabla 9. Promedio por perfil. Agregar debajo la tabla de significancia (valor p de cada par).</p>
+
+<h2>6.4 Resultados por consulta</h2>
+<p>Tabla de AP y P@10 por consulta y perfil, y el gráfico de AP por consulta. Preguntas para comentar:</p>
+<ul>
+<li>¿Qué perfil tiene mejor MAP y nDCG@10? ¿La diferencia es significativa?</li>
+<li>¿En qué consultas falla PaleoBusca (AP bajo) y por qué: la colección no tiene el tema, la normalización
+separa formas que deberían unirse o la consulta es ambigua?</li>
+<li>¿El MRR es alto aunque P@10 sea bajo?</li>
+</ul>
+
+<h2>6.5 Limitaciones</h2>
+<ul>
+<li><b>Recall relativo:</b> solo cuenta los relevantes que encontró algún perfil; uno que ninguno recuperó no se
+conoce (Zobel, 1998).</li>
+<li><b>Pocas consultas y evaluadores:</b> TREC usa 50 temas; con 12 la varianza es alta. Por eso se informa el valor p.</li>
+<li><b>Evaluadores no expertos:</b> estudiantes y conocidos, no paleontólogos. Coincide con el público de
+PaleoBusca, pero puede bajar el acuerdo.</li>
+<li><b>Juicios binarios:</b> no distinguen una página excelente de una apenas útil.</li>
+</ul>
+
+<!-- ======================================================= 7 -->
+<h1 id="s7">7. Conclusiones</h1>
+
+<div class="nota"><p><b>Pendiente:</b> las conclusiones 15 a 20 dependen de los resultados de la evaluación;
+completar con los números de la sección 6. La primera pregunta del enunciado («¿se cumplió la necesidad de
+información inicial?») se responde en la 15.</p></div>
+
+<ol class="conclusiones">
+<li>Normalizar la consulta con el mismo perfil del índice es obligatorio: si no, sus términos no coinciden con el
+vocabulario. Copiar <code>paleonorm</code> sin cambios desde el proyecto 2 lo garantiza.</li>
+<li>Guardar las normas de los documentos en el índice (proyecto 2) permitió calcular el coseno sin leer la colección:
+la aplicación solo necesita el <code>.idx</code> para rankear.</li>
+<li>Mostrar los términos normalizados con su df ayuda a entender los resultados: la persona ve, por ejemplo, que
+<code>when</code> y <code>did</code> no se buscaron.</li>
+<li>El stemming de P2 ayuda con las formas flexionadas (<code>live</code>, <code>lives</code>, <code>living</code>), pero no
+resuelve las variantes de ortografía (<code>palaeontology</code> / <code>paleontology</code>). Para eso hace falta un tesauro.</li>
+<li>La expansión de la consulta sube la exhaustividad, pero aplicada sin cuidado baja la precisión. El peso menor
+y el límite de df fueron necesarios.</li>
+<li>Un tesauro tiene dirección: la relación variante → forma canónica no siempre sirve al revés (agregar
+<code>dino</code> a <code>dinosaur</code> metía ruido).</li>
+<li>Sacar los sinónimos de la propia colección da una fuente verificable para cada uno y refleja cómo escriben los
+sitios que la forman.</li>
+<li>Para corregir la ortografía conviene un vocabulario sin stemming (P1): las raíces de P2 no siempre son palabras
+reales (<code>paleontology</code> → <code>paleontolog</code>) y no se le pueden sugerir a una persona.</li>
+<li>La frecuencia del vocabulario (df) sirve para corregir: decide entre candidatos empatados y evita corregir
+palabras reales.</li>
+<li>El índice de bigramas hace viable la corrección en tiempo real (unos 26 ms por palabra) contra más de 200 000
+palabras.</li>
+<li>El coseno premia las páginas con muchos términos del tema aunque no sean útiles, como las listas de Wikipedia.
+Un puntaje de calidad estático lo corrige sin tocar el índice.</li>
+<li>Las consultas en lenguaje natural con palabras genéricas, como <code>why did the dinosaurs go extinct</code>,
+fueron las que peor rindieron en las pruebas manuales: los términos que sobreviven a la normalización son muy comunes.</li>
+<li>La calidad de los resultados depende de la extracción del proyecto 1: hay títulos que son URL (PDF sin título) y
+palabras pegadas («ofTyrannosaurus»).</li>
+<li>Juzgar los tres perfiles juntos con <i>pooling</i> redujo el trabajo de los evaluadores: entre 13 y 19 páginas por
+consulta en vez de 30, porque los perfiles coinciden en buena parte de sus primeros resultados.</li>
+<li><i>[¿Se cumplió la necesidad de información? Responder con P@10 y MRR de P2: cuántas consultas tienen una respuesta
+útil en la primera página.]</i></li>
+<li><i>[Qué perfil ganó en MAP y nDCG@10, y si la diferencia es significativa.]</i></li>
+<li><i>[Comparar P1 contra P2: qué aportó el stemming según los juicios.]</i></li>
+<li><i>[Qué aportó P3 (tesauro, lemas, binomiales) frente a P2 con expansión.]</i></li>
+<li><i>[Las consultas con peor AP y su causa.]</i></li>
+<li><i>[El acuerdo entre evaluadores (kappa) y qué dice de las necesidades escritas.]</i></li>
+</ol>
+
+<!-- ======================================================= BIBLIO -->
+<h1 id="s8">Bibliografía</h1>
+<ul class="biblio">
+<li>Alonso, O. y Mizzaro, S. (2012). Using crowdsourcing for TREC relevance assessment. <i>Information Processing &amp; Management</i>, 48(6), 1053–1066.</li>
+<li>Broder, A. (2002). A taxonomy of web search. <i>ACM SIGIR Forum</i>, 36(2), 3–10.</li>
+<li>Cohen, J. (1960). A coefficient of agreement for nominal scales. <i>Educational and Psychological Measurement</i>, 20(1), 37–46.</li>
+<li>Damerau, F. J. (1964). A technique for computer detection and correction of spelling errors. <i>Communications of the ACM</i>, 7(3), 171–176. https://doi.org/10.1145/363958.363994</li>
+<li>Jansen, B. J. y Spink, A. (2006). How are we searching the World Wide Web? A comparison of nine search engine transaction logs. <i>Information Processing &amp; Management</i>, 42(1), 248–263.</li>
+<li>Järvelin, K. y Kekäläinen, J. (2002). Cumulated gain-based evaluation of IR techniques. <i>ACM Transactions on Information Systems</i>, 20(4), 422–446.</li>
+<li>Joachims, T. (2002). Optimizing search engines using clickthrough data. <i>Proceedings of KDD '02</i>, 133–142. https://doi.org/10.1145/775047.775067</li>
+<li>Joachims, T., Granka, L., Pan, B., Hembrooke, H. y Gay, G. (2005). Accurately interpreting clickthrough data as implicit feedback. <i>Proceedings of SIGIR 2005</i>, 154–161.</li>
+<li>Manning, C. D., Raghavan, P. y Schütze, H. (2008). <i>Introduction to Information Retrieval</i>. Cambridge University Press. Caps. 1, 2, 3, 6, 7, 8 y 9. https://nlp.stanford.edu/IR-book/</li>
+<li>Smucker, M. D., Allan, J. y Carterette, B. (2007). A comparison of statistical significance tests for information retrieval evaluation. <i>Proceedings of CIKM 2007</i>, 623–632.</li>
+<li>Sparck Jones, K. y van Rijsbergen, C. J. (1975). <i>Report on the need for and provision of an "ideal" information retrieval test collection</i>. British Library Research and Development Report 5266, University of Cambridge.</li>
+<li>Voorhees, E. M. (1999). The TREC-8 question answering track report. <i>Proceedings of TREC-8</i>, 77–82.</li>
+<li>Voorhees, E. M. (2000). Variations in relevance judgments and the measurement of retrieval effectiveness. <i>Information Processing &amp; Management</i>, 36(5), 697–716.</li>
+<li>Voorhees, E. M. y Harman, D. K. (Eds.) (2005). <i>TREC: Experiment and Evaluation in Information Retrieval</i>. MIT Press.</li>
+<li>Zobel, J. (1998). How reliable are the results of large-scale information retrieval experiments? <i>Proceedings of SIGIR 1998</i>, 307–314.</li>
+</ul>
+
+<!-- ======================================================= ANEXO -->
+<h1 id="s9">Anexo: El equipo</h1>
+<div class="nota"><p><b>Pendiente:</b> foto del equipo (<code>img/equipo.jpg</code>) y memes (<code>img/meme1.jpg</code>…), como en el proyecto 2.</p></div>
+<!-- <div class="figura foto"><img src="img/equipo.jpg" alt="Foto del equipo"></div>
+<p class="leyenda">Figura 8. …</p> -->
+
+</body>
+</html>

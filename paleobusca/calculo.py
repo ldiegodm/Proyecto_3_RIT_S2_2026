@@ -11,6 +11,7 @@ Pasos:
    promedios, como hace trec_eval, y se informan aparte.
 """
 
+import json
 from collections import Counter, defaultdict
 
 from . import evaluacion as ev
@@ -100,6 +101,7 @@ def calcular(con, k=10, empate=1):
         "comparaciones": comparaciones,
         "sin_relevantes": sorted({f["texto"] for f in por_consulta if not f["R"]}),
         "uso": uso(juicios, votos, final),
+        "uso_busqueda": uso_busqueda(con),
         "nombres": {clave: nombre.format(k=k) for clave, nombre in NOMBRES.items()},
     }
 
@@ -125,4 +127,60 @@ def uso(juicios, votos, final):
                           for e, n in por_evaluador.most_common()],
         "por_dia": sorted(por_dia.items()),
         "acuerdo": m.acuerdo(votos),
+    }
+
+
+# Claves de busquedas.filtros que no son de la busqueda avanzada sino de la expansion
+CLAVES_EXPANSION = {"expansion", "sin_expansion"}
+POSICIONES_CLIC = 10        # los clics despues de esta posicion se juntan en "11 o mas"
+
+
+def uso_busqueda(con, cuantas=10):
+    """Estadisticas de uso de la busqueda normal (registro de busquedas y clics, modo 'busqueda').
+
+    Es el analisis de bitacoras de consultas de Jansen y Spink (2006): cuanto se busca, que se busca,
+    cuantas busquedas no encuentran nada y en que posicion se hace clic. Los clics se concentran
+    arriba aunque el resultado de abajo sea igual de bueno (sesgo de posicion; Joachims et al. 2005).
+    """
+    filas = con.execute("SELECT id, texto, terminos, perfil, filtros, num_resultados, tiempo_ms "
+                        "FROM busquedas WHERE modo = 'busqueda'").fetchall()
+    clics = con.execute("SELECT c.id_busqueda, c.posicion FROM clics c "
+                        "JOIN busquedas b ON b.id = c.id_busqueda WHERE b.modo = 'busqueda'").fetchall()
+    total = len(filas)
+    if not total:
+        return {"busquedas": 0}
+
+    def pct(x):
+        return 100 * x / total
+
+    avanzadas = sin_expansion = con_expansion = 0
+    for f in filas:
+        try:
+            filtros = json.loads(f["filtros"] or "{}")
+        except ValueError:
+            filtros = {}
+        avanzadas += any(c not in CLAVES_EXPANSION for c in filtros)
+        sin_expansion += bool(filtros.get("sin_expansion"))
+        con_expansion += bool(filtros.get("expansion"))
+
+    textos = Counter(t for t in (" ".join(f["texto"].lower().split()) for f in filas) if t)
+    con_clic = {c["id_busqueda"] for c in clics}
+    por_posicion = Counter(min(c["posicion"], POSICIONES_CLIC + 1) for c in clics if c["posicion"] > 0)
+    posiciones = [c["posicion"] for c in clics if c["posicion"] > 0]
+    tiempos = sorted(f["tiempo_ms"] for f in filas)
+    return {
+        "busquedas": total,
+        "consultas_distintas": len(textos),
+        "palabras_promedio": m.promedio(len(f["texto"].split()) for f in filas),
+        "sin_resultados_pct": pct(sum(1 for f in filas if f["num_resultados"] == 0)),
+        "avanzada_pct": pct(avanzadas),
+        "con_expansion_pct": pct(con_expansion),
+        "sin_expansion_pct": pct(sin_expansion),
+        "tiempo_mediana_ms": tiempos[len(tiempos) // 2],
+        "por_perfil": Counter(f["perfil"] for f in filas).most_common(),
+        "mas_frecuentes": textos.most_common(cuantas),
+        "clics": len(clics),
+        "con_clic_pct": pct(len(con_clic)),
+        "posicion_promedio": m.promedio(posiciones),
+        "clics_por_posicion": [(p, por_posicion.get(p, 0)) for p in range(1, POSICIONES_CLIC + 2)],
     }

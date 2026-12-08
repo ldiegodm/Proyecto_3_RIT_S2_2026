@@ -29,7 +29,8 @@ Curso Recuperación de Información Textual, TEC, II semestre 2026. Equipo: Luis
   Los juicios quedan en `instancia/paleobusca.db` con evaluador y fecha.
 - **Métricas** (`/metricas`): P@10, MAP, nDCG@10, MRR, recall relativo y R-precisión por consulta y
   por perfil, con gráficos (Chart.js), prueba de significancia entre perfiles, acuerdo entre
-  evaluadores (kappa de Cohen) y exportación a CSV. Detalle y justificación en
+  evaluadores (kappa de Cohen), uso del buscador (búsquedas, consultas más frecuentes, búsquedas
+  sin resultados, clics por posición) y exportación a CSV. Detalle y justificación en
   [docs/seccion_evaluacion_metricas.md](docs/seccion_evaluacion_metricas.md).
 
 ## Cómo ejecutarla

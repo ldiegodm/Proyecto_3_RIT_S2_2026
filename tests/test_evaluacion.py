@@ -214,3 +214,32 @@ def test_redireccion_solo_interna(entorno):
 def test_metricas_vacias(entorno):
     cliente, _, _ = entorno
     assert "Todavía no hay consultas" in cliente.get("/metricas").get_data(as_text=True)
+
+
+def test_uso_del_buscador(entorno):
+    cliente, ruta_bd, _ = entorno
+    assert "Todavía no hay búsquedas" in cliente.get("/metricas").get_data(as_text=True)
+    con = conectar(ruta_bd)
+    filas = [  # texto, perfil, filtros, resultados, modo
+        ("T Rex teeth", "a", '{"expansion": ["tyrannosaurus"]}', 40, "busqueda"),
+        ("t rex  TEETH", "a", '{"dominio": "nhm.ac.uk"}', 5, "busqueda"),
+        ("xyzzy", "b", '{"sin_expansion": true}', 0, "busqueda"),
+        ("de la evaluacion", "a", "{}", 9, "evaluacion"),      # no cuenta: es del modo de evaluacion
+    ]
+    for texto, perfil, filtros, total, modo in filas:
+        con.execute("INSERT INTO busquedas (texto, terminos, perfil, filtros, num_resultados, tiempo_ms, modo, fecha)"
+                    " VALUES (?, '', ?, ?, ?, 2.0, ?, '2026-12-07')", (texto, perfil, filtros, total, modo))
+    for id_b, pos in ((1, 1), (1, 3), (2, 15), (4, 1)):
+        con.execute("INSERT INTO clics (id_busqueda, id_doc, posicion, fecha) VALUES (?, 1, ?, '2026-12-07')", (id_b, pos))
+    con.commit()
+    b = calcular(con)["uso_busqueda"]
+    con.close()
+    assert b["busquedas"] == 3 and b["consultas_distintas"] == 2
+    assert b["mas_frecuentes"][0] == ("t rex teeth", 2)
+    assert round(b["sin_resultados_pct"]) == 33 and round(b["avanzada_pct"]) == 33
+    assert round(b["con_expansion_pct"]) == 33 and round(b["sin_expansion_pct"]) == 33
+    assert b["clics"] == 3 and round(b["con_clic_pct"]) == 67
+    assert b["posicion_promedio"] == (1 + 3 + 15) / 3
+    assert dict(b["clics_por_posicion"])[11] == 1             # la posicion 15 va a "11 o mas"
+    html = cliente.get("/metricas").get_data(as_text=True)
+    assert "Uso del buscador" in html and "t rex teeth" in html

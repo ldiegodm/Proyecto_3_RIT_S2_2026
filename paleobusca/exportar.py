@@ -44,6 +44,11 @@ def exportar_tabla(con, nombre, k=10):
         filas += [{"medida": f"acuerdo.{c}", "valor": v} for c, v in u["acuerdo"].items()]
         filas += [{"medida": f"evaluador.{e['evaluador']}.juicios", "valor": e["juicios"]} for e in u["por_evaluador"]]
         filas += [{"medida": f"dia.{dia}.juicios", "valor": n} for dia, n in u["por_dia"]]
+        b = d["uso_busqueda"]
+        filas += [{"medida": f"busqueda.{c}", "valor": v} for c, v in b.items() if not isinstance(v, list)]
+        filas += [{"medida": f"busqueda.clics_posicion.{p}", "valor": v} for p, v in b.get("clics_por_posicion", [])]
+        filas += [{"medida": f"busqueda.perfil.{p}", "valor": v} for p, v in b.get("por_perfil", [])]
+        filas += [{"medida": f"busqueda.consulta.{t}", "valor": v} for t, v in b.get("mas_frecuentes", [])]
         return filas, ["medida", "valor"]
     return None, None
 
@@ -115,4 +120,30 @@ def informe(d):
                "", "| Evaluador | Juicios | Consultas |", "|---|---:|---:|"]
     lineas += [f"| {e['evaluador']} | {e['juicios']} | {e['consultas']} |" for e in u["por_evaluador"]]
     lineas += ["", "| Día | Juicios |", "|---|---:|"] + [f"| {dia} | {c} |" for dia, c in u["por_dia"]]
+    lineas += informe_busqueda(d["uso_busqueda"])
     return "\n".join(lineas) + "\n"
+
+
+def informe_busqueda(b):
+    """Tablas del uso del buscador (busquedas y clics fuera del modo de evaluacion)."""
+    lineas = ["", "## Uso del buscador", ""]
+    if not b["busquedas"]:
+        return lineas + ["Todavía no hay búsquedas registradas fuera del modo de evaluación."]
+    lineas += ["| Medida | Valor |", "|---|---:|",
+               f"| Búsquedas | {b['busquedas']} |",
+               f"| Consultas distintas | {b['consultas_distintas']} |",
+               f"| Palabras por consulta (promedio) | {n(b['palabras_promedio'], 1)} |",
+               f"| Búsquedas sin resultados | {n(b['sin_resultados_pct'], 1)} % |",
+               f"| Con búsqueda avanzada | {n(b['avanzada_pct'], 1)} % |",
+               f"| Con sinónimos agregados | {n(b['con_expansion_pct'], 1)} % |",
+               f"| Repetidas sin sinónimos | {n(b['sin_expansion_pct'], 1)} % |",
+               f"| Tiempo mediano de una consulta | {n(b['tiempo_mediana_ms'], 0)} ms |",
+               f"| Clics | {b['clics']} |",
+               f"| Búsquedas con algún clic | {n(b['con_clic_pct'], 1)} % |",
+               f"| Posición promedio del clic | {n(b['posicion_promedio'], 1)} |",
+               "", "| Consulta más frecuente | Veces |", "|---|---:|"]
+    lineas += [f"| {t} | {v} |" for t, v in b["mas_frecuentes"]]
+    lineas += ["", "| Posición del clic | Clics |", "|---|---:|"]
+    lineas += [f"| {p if p <= 10 else '11 o más'} | {v} |" for p, v in b["clics_por_posicion"]]
+    lineas += ["", "| Índice | Búsquedas |", "|---|---:|"] + [f"| {p} | {v} |" for p, v in b["por_perfil"]]
+    return lineas

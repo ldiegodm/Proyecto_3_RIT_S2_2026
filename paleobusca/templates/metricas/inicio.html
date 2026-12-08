@@ -134,6 +134,42 @@
 </section>
 {% endif %}
 
+<section class="ev-tarjeta">
+  <h2>Uso del buscador</h2>
+  {% set b = d.uso_busqueda %}
+  {% if not b.busquedas %}
+  <p class="ev-nota">Todavía no hay búsquedas registradas fuera del modo de evaluación.</p>
+  {% else %}
+  <div class="ev-cifras pequenas">
+    <div class="ev-cifra"><span class="valor">{{ b.busquedas }}</span><span class="nombre">búsquedas</span></div>
+    <div class="ev-cifra"><span class="valor">{{ b.consultas_distintas }}</span><span class="nombre">consultas distintas</span></div>
+    <div class="ev-cifra"><span class="valor">{{ n(b.palabras_promedio, 1) }}</span><span class="nombre">palabras por consulta</span></div>
+    <div class="ev-cifra"><span class="valor">{{ n(b.sin_resultados_pct, 1) }} %</span><span class="nombre">sin resultados</span></div>
+    <div class="ev-cifra"><span class="valor">{{ n(b.avanzada_pct, 1) }} %</span><span class="nombre">con búsqueda avanzada</span></div>
+    <div class="ev-cifra"><span class="valor">{{ n(b.con_expansion_pct, 1) }} %</span><span class="nombre">con sinónimos agregados</span></div>
+    <div class="ev-cifra"><span class="valor">{{ b.clics }}</span><span class="nombre">clics</span></div>
+    <div class="ev-cifra"><span class="valor">{{ n(b.con_clic_pct, 1) }} %</span><span class="nombre">búsquedas con algún clic</span></div>
+    <div class="ev-cifra"><span class="valor">{{ n(b.posicion_promedio, 1) }}</span><span class="nombre">posición promedio del clic</span></div>
+  </div>
+  <p class="ev-nota">Solo búsquedas normales (no las del modo de evaluación). Tiempo mediano de una consulta:
+  {{ n(b.tiempo_mediana_ms, 0) }} ms. Búsquedas repetidas sin sinónimos: {{ n(b.sin_expansion_pct, 1) }} %.</p>
+  <div class="ev-dos">
+    <table class="ev-tabla">
+      <thead><tr><th>Consultas más frecuentes</th><th class="num">Veces</th></tr></thead>
+      <tbody>{% for texto, veces in b.mas_frecuentes %}<tr><td>{{ texto }}</td><td class="num">{{ veces }}</td></tr>{% endfor %}</tbody>
+    </table>
+    <table class="ev-tabla">
+      <thead><tr><th>Posición del clic</th><th class="num">Clics</th></tr></thead>
+      <tbody>{% for posicion, veces in b.clics_por_posicion %}<tr><td>{{ posicion if posicion <= 10 else '11 o más' }}</td><td class="num">{{ veces }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <table class="ev-tabla">
+    <thead><tr><th>Índice</th><th class="num">Búsquedas</th></tr></thead>
+    <tbody>{% for perfil, veces in b.por_perfil %}<tr><td>{{ NOMBRES_PERFIL.get(perfil, perfil) }}</td><td class="num">{{ veces }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+</section>
+
 <section class="ev-tarjeta definiciones">
   <h2>Qué mide cada métrica</h2>
   <dl>
