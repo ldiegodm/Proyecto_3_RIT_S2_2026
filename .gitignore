@@ -5,7 +5,6 @@ __pycache__/
 .venv/
 
 # Datos de la coleccion e indices del proyecto 2 (pesan; van en el tar.gz, no en git).
-# En la maquina de desarrollo son enlaces (junction) a las carpetas del proyecto 2.
 datos
 indices
 

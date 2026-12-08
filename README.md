@@ -60,12 +60,29 @@ configuran en `paleobusca.conf`:
 | `datos/` | `arana.db` y `repositorio/` con los .txt | Proyecto 1 (araña) |
 | `indices/manual/` | `p1_base_vbyte.idx`, `p2_stemming_vbyte.idx`, `p3_completo_vbyte.idx` | Proyecto 2 (indexador manual) |
 
-En la máquina de desarrollo son enlaces (*junction*) a las carpetas del Proyecto 2:
+Las dos van en el tar.gz de la entrega. Son copias de las del Proyecto 2; de `indices/` solo se
+necesita `manual/`, con los índices de la colección completa de 55 911 documentos.
+
+## Evaluar entre varias personas
+
+Cada persona evalúa en su computadora y guarda los juicios en su propia base. Para juntarlos:
+
+1. **Antes de empezar**, renombrar o borrar `instancia/paleobusca.db`. Así la base solo tiene la sesión
+   de evaluación y no las pruebas de desarrollo. La aplicación la crea de nuevo al arrancar.
+2. Evaluar en http://127.0.0.1:5000/evaluar, cada quien con su nombre. Todos deben usar los mismos
+   `datos/` e `indices/manual/`; si no, los rankings no coinciden.
+3. Al terminar, cerrar la aplicación y copiar `instancia/paleobusca.db` a `evaluaciones/<nombre>.db`
+   (por ejemplo, `evaluaciones/marlon.db`). Subir ese archivo al repositorio. Como cada quien sube su
+   propio archivo, no hay conflictos.
+4. Quien arma el informe hace `git pull` y corre:
 
 ```
-mklink /J datos   C:\tareas_rit\Progra01\Proyecto_2_RIT_S2_2026\datos
-mklink /J indices C:\tareas_rit\Progra01\Proyecto_2_RIT_S2_2026\indices
+python herramientas/combinar_bases.py       # evaluaciones/*.db -> instancia/paleobusca.db
+python herramientas/exportar_informe.py     # -> exportes/informe.md
 ```
+
+Después de eso, `/metricas` muestra los juicios de todos. Si `instancia/paleobusca.db` ya existía, queda
+un respaldo al lado. Se puede volver a correr cuando llegue otra base, sin duplicar nada.
 
 ## Estructura
 
@@ -83,7 +100,9 @@ paleobusca/            aplicación Flask
   calculo.py           de los juicios a las métricas por consulta y por perfil
   exportar.py          CSV e informe en Markdown
   templates/, static/  plantillas HTML, estilos y Chart.js
-herramientas/          exportar_informe.py: juicios y métricas para el documento
+herramientas/          exportar_informe.py: juicios y métricas para el documento;
+                       combinar_bases.py: junta las bases de cada evaluador
+evaluaciones/          una base por evaluador (<nombre>.db)
 tests/                 pruebas (pytest)
 docs/                  sección del documento sobre evaluación y métricas
 paleonorm/             normalizador del Proyecto 2, copiado tal cual
